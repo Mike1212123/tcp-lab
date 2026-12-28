@@ -1,0 +1,31 @@
+const $=id=>document.getElementById(id)
+const paths=[
+'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+'M2 5h20v14H2zM7 5v14M12 5v14M17 5v14',
+'M3 9a9 9 0 1 1 1 9M3 3v6h6M12 7v5l4 2',
+'M2 12h5l3-8 4 16 3-8h5',
+'M5 3h14v18H5zM8 7h8M8 11h8M8 15h4',
+'M3 3v18h18M7 16v-4m5 4V6m5 10V9',
+'M6 4v16M19 4 8 12l11 8z','M18 4v16M5 4l11 8-11 8z','M3 9a9 9 0 1 1 1 9M3 3v6h6','M6 4v16l13-8z','M8 5v14M16 5v14']
+const icon=i=>'<svg width="19" height="19" viewBox="0 0 24 24" fill="'+([6,7,9].includes(i)?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[i]+'"/></svg>'
+function device(i){
+ const ports=Array.from({length:7},(_,j)=>'<rect x="'+(17+j*8)+'" y="51" width="6" height="5" rx="1" fill="#142a4a"/><circle cx="'+(20+j*8)+'" cy="59" r="1" fill="#56edbe"/>').join('')
+ const shapes=[
+ '<path d="M40 59h16l3 10 12 4v4H25v-4l12-4z" fill="#718db0"/><rect x="8" y="8" width="80" height="55" rx="6" fill="#1a3558"/><rect x="12" y="12" width="72" height="43" rx="3" fill="url(#blue0)"/><path d="m27 28 7 6-7 6m12 0h15" stroke="white" stroke-width="3" fill="none"/><circle cx="48" cy="59" r="1.5" fill="#70eac9"/>',
+ '<path d="M8 45 20 26h56l12 19v16H8z" fill="#8aa5ca"/><rect x="8" y="44" width="80" height="20" rx="3" fill="#38577d"/><path d="M28 34h36l-5-4m9 9H32l5 4" fill="none" stroke="white" stroke-width="2"/>'+ports,
+ '<path d="M10 32v24a38 14 0 0 0 76 0V32" fill="url(#blue2)"/><ellipse cx="48" cy="32" rx="38" ry="16" fill="#538cf5"/><path d="M26 32h15l-5-4m34 4H55l5 4M48 30V20l-5 4m5 10v10l5-4" fill="none" stroke="white" stroke-width="2.5"/><circle cx="35" cy="57" r="2" fill="#75efc2"/><circle cx="43" cy="58" r="2" fill="#75efc2"/>',
+ '',
+ [0,1,2].map(j=>'<g transform="translate(0 '+j*21+')"><path d="M17 17 26 8h44l9 9" fill="#9db7cc"/><rect x="17" y="16" width="62" height="18" rx="3" fill="#1b5261"/><path d="M24 25h26" stroke="#638c9c" stroke-width="4"/><circle cx="66" cy="25" r="3" fill="#64f1bf"/></g>').join('')
+ ]
+ return '<svg viewBox="0 0 96 90"><defs><linearGradient id="blue'+i+'" x2="1" y2="1"><stop stop-color="#4288ff"/><stop offset="1" stop-color="#1442ad"/></linearGradient></defs><ellipse cx="48" cy="80" rx="35" ry="5" fill="#183a6b" opacity=".09"/>'+(shapes[i]||shapes[1])+'</svg>'
+}
+const nodes=['客户端','交换机 S1','路由器 R1','交换机 S2','服务器']
+const subs=['192.168.1.10','LAN 01','跨网段转发','LAN 02','192.168.2.20']
+const tips=['源端口 49152，远端不在本子网，帧交给默认网关。','按目的 MAC 转发，学习源 MAC。','依据目的 IP 选择出接口，TTL 减 1，重新封装二层帧。','向本地目标端口转发以太网帧。','监听 TCP 8080，返回累计确认。']
+function topology(e){
+ $('network').innerHTML='<div class="track"></div>'+nodes.map((name,i)=>'<div class="node" style="left:'+(10+20*i)+'%" title="'+tips[i]+'">'+device(i)+'<b>'+name+'</b><small>'+subs[i]+'</small><em>'+(i===0?e.left:i===4?e.right:'')+'</em></div>').join('')+'<div id="packet" class="'+(e.lost?'red':e.dir<0?'green':'')+'">'+(e.dir?(e.dir>0?'':'← ')+e.flag+(e.dir>0?' →':''):e.flag)+'</div>'
+ const pos=e.dir===1?[10,30,50,70,90]:e.dir===-1?[90,70,50,30,10]:[50,50]
+ if(e.lost)pos.splice(2,3,50)
+ if(e.lost)$('packet').textContent='× '+e.flag
+ return $('packet').animate(pos.map(x=>({left:x+'%'})),{duration:1650,fill:'forwards'})
+}

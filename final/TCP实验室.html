@@ -1,0 +1,423 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TCP Lab · 网络协议实验室</title><style>*{box-sizing:border-box}
+:root{--rail:205px;--blue:#215eed;--green:#008671;--muted:#60728c;--line:#dee5ef;--red:#ca492f;--wash:#f2f6fb}
+body{margin:0;background:#f3f6fa;color:#132940;font:14px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+button,select,input{font:inherit;cursor:pointer;color:inherit}
+button,select{border:1px solid #d7dfec;border-radius:8px;padding:7px 12px;background:white;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+button:hover,select:hover{background:#eef4ff;color:var(--blue);border-color:#b9cef9}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid #ffa83c}
+aside{position:fixed;inset:0 auto 0 0;width:var(--rail);background:#11243a;color:#fff;padding:26px 15px;display:flex;flex-direction:column;overflow:auto}
+.logo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:720;letter-spacing:-.8px;padding:0 10px 14px}
+nav small{display:block;color:#8fa7c1;font-size:11px;margin:25px 15px 9px;letter-spacing:2px}
+nav button{display:flex;width:100%;justify-content:flex-start;background:none;border:none;padding:13px 15px;gap:13px;color:#c5d3e5;margin:4px 0;font-weight:550}
+nav button:hover,nav button.active{background:#223d58;color:#69ead2}
+nav .active:after{content:'';width:5px;height:5px;background:#69ead2;border-radius:50%;margin-left:auto}
+.foot{margin-top:auto;padding:25px 10px 0;color:#d7e4f3;font-size:12px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#33dbad;margin-right:5px}.foot small{color:#8ba3bd;display:block;margin-top:10px;letter-spacing:1px}
+main{margin-left:var(--rail);padding:23px clamp(16px,2.5vw,48px);max-width:1750px}
+header,#settings,.stageHead,#phase,#playbar,.head,.rowTitle,.tools,.legend{display:flex;align-items:center;gap:10px}
+header,.head,.rowTitle{justify-content:space-between}
+h1,h2,h3,p{margin:0}h1{font-size:26px;letter-spacing:-.7px}h2{font-size:18px}h3{font-size:15px}
+small,.muted,footer{font-size:12px;color:var(--muted)}
+#settings,.tools{flex-wrap:wrap;gap:12px 18px}
+#settings{margin:16px 0}
+label{font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:7px}
+select{color:#183456;padding:7px 8px;font-weight:550}
+section,article,dialog{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 6px #1a395205;min-width:0}
+section{overflow:hidden}
+article{padding:19px}
+.stageHead,.head{padding:13px 19px;border-bottom:1px solid var(--line)}
+.stageHead>b:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#0fbc98;margin-right:9px;box-shadow:0 0 0 4px #e3faf5}
+#stamp{color:var(--muted);font-size:12px}
+#phase{margin-left:auto;gap:2px}
+#phase button,.tabs button{font-size:13px;padding:6px 12px;border:none;color:var(--muted);font-weight:550}
+#phase .active,.tabs .active{color:var(--blue);background:#eaf1ff}
+#network{position:relative;height:220px;background:radial-gradient(#dce5f2 .85px,transparent 1px) 0 0/15px 15px,#fafcff}
+.track{position:absolute;top:99px;left:10%;right:10%;height:3px;background:repeating-linear-gradient(to right,#92b5e1 0 7px,transparent 7px 12px)}
+.node{position:absolute;top:53px;transform:translateX(-50%);width:20%;text-align:center;cursor:help}
+.node svg{width:86px;max-width:82%;display:block;margin:auto;height:83px;filter:drop-shadow(0 4px 3px #18439012)}
+.node small,.node em{display:block;font:12px/1.7 ui-monospace,monospace}
+.node em{color:var(--blue);font-weight:600;font-size:11px}.node:nth-child(6) em{color:var(--green)}
+#packet{position:absolute;top:14px;transform:translateX(-50%);padding:5px 13px;background:var(--blue);color:white;border-radius:7px;white-space:nowrap;font:bold 13px/1.5 monospace;box-shadow:0 4px 12px #2356b533}
+#packet:after{content:'';position:absolute;bottom:-5px;width:10px;height:10px;background:inherit;left:calc(50% - 5px);transform:rotate(45deg)}
+#packet.red{background:var(--red)}#packet.green{background:var(--green)}
+#playbar{padding:12px 18px;border-top:1px solid var(--line)}
+#playbar button{padding:8px}
+#playbar #play,.primary{background:var(--blue);color:white;border-color:var(--blue);min-width:94px}
+#seek{flex:1;min-width:40px;accent-color:var(--blue);height:5px;margin:0 12px}
+code,.mono,.hex{font:13px/1.5 ui-monospace,Menlo,monospace}
+#view{margin-top:16px}
+.split{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(330px,1fr);gap:16px;align-items:start}
+.scroll{overflow:auto;max-height:335px;scrollbar-width:thin}
+table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left;font-size:13px}
+th,td{padding:9px 12px;border-bottom:1px solid #e9eef6}
+th{position:sticky;top:0;background:#f6f9fd;color:var(--muted);font-size:12px;z-index:1}
+td{font-variant-numeric:tabular-nums}
+tr[data-step]{cursor:pointer}tr[data-step]:hover,tr.sel{background:#eaf2ff}
+tr.sel td:first-child{box-shadow:inset 3px 0 var(--blue)}
+.a{color:var(--blue)}.b{color:var(--green)}.bad{color:var(--red)}
+.badge{display:inline-block;font:600 12px/1.6 monospace;padding:2px 8px;background:#edf3ff;color:var(--blue);border-radius:5px}
+.badge.b{background:#e3f8f3;color:var(--green)}.badge.bad{background:#fff1e9;color:var(--red)}
+p{line-height:1.8;color:#445b74;margin:10px 0}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.metrics div{background:var(--wash);padding:10px 12px;border-radius:8px}
+.metrics b{display:block;font-size:20px;letter-spacing:-.5px}
+.links,.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.links button{font-size:13px}
+footer{margin:15px 0}
+dialog{padding:26px;color:inherit;width:min(94%,580px);line-height:1.8}
+dialog h3{margin:17px 0 6px}dialog::backdrop{background:#0b233d80}
+[hidden]{display:none!important}
+@media(max-width:1150px){:root{--rail:166px}aside{padding:20px 9px}nav button{gap:9px;padding:12px}.split{grid-template-columns:minmax(0,1.3fr) minmax(305px,1fr)}th,td{padding:9px 6px}}
+@media(max-width:960px){:root{--rail:0px}aside{position:static;width:auto;padding:9px 12px;flex-direction:row;align-items:center}.logo{padding:0 10px 0 0;font-size:16px;white-space:nowrap}.foot,nav small,nav .active:after,nav svg{display:none}nav{display:flex;overflow:auto}nav button{font-size:13px;padding:9px;margin:0}main{padding:14px}.split{grid-template-columns:1fr}#settings{gap:8px 12px}.node small{font-size:10px}.node em{font-size:10px}.stageHead{flex-wrap:wrap}#playbar{gap:6px;padding:10px}}
+@media(max-width:600px){h1{font-size:22px}main{padding:9px}#phase{width:100%;justify-content:space-between}#phase button{padding:5px 8px}.node b{font-size:11px}.node small{display:none}.node svg{height:66px}.node em{font-size:9px;word-break:break-all}.track{top:87px}#network{height:182px}#packet{font-size:10px;padding:5px}#playbar{flex-wrap:wrap}#seek{order:3;flex-basis:95%;margin:10px}#playbar #play{min-width:70px}#playbar button{padding:6px}#count{margin-left:auto}#settings{gap:6px}select,label{font-size:12px}article,.head{padding:12px}.head,.rowTitle{flex-wrap:wrap}.metrics div{padding:8px}.metrics b{font-size:17px}.logo{font-size:0;gap:0}.tabs button{padding:5px 8px}}
+.strip{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;margin:14px 0}
+.strip div{text-align:center;background:#eaf0f7;color:#617890;border:1px solid transparent;padding:9px 0;border-radius:6px;font-weight:600}
+.strip small{display:block;color:inherit;font-weight:400}
+.strip .flight,.grid .chosen,.hot{background:var(--blue);color:white}
+.strip .cache{background:#ffe5d7;color:#a13e18}.strip .done{background:#cef4eb;color:#006b58}.strip .ready{background:white;border:1px dashed #6295e3}.strip .mark{outline:2px solid #152e4a}
+.legend{gap:15px;flex-wrap:wrap;margin-bottom:18px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
+.grid button{padding:5px 0;font-size:12px;border-radius:4px;display:block;background:#f1f6ff}
+.grid code{display:block;font-weight:600}.grid .chosen{background:var(--blue)}
+.hex{display:grid;grid-template-columns:repeat(8,1fr);max-height:133px;overflow:auto;text-align:center}
+summary{margin-top:12px;cursor:pointer;color:var(--blue)}
+@media(max-width:760px){.strip{grid-template-columns:repeat(6,1fr)}}
+.bar{display:grid;grid-template-columns:145px 1fr 76px;align-items:center;margin:11px 0;gap:12px}
+.bar div,.bar i{display:block;height:16px;border-radius:4px;background:#edf3f9}
+.bar i{background:linear-gradient(90deg,#2670ea,#51a7fa)}
+.bar:nth-child(even) i{background:linear-gradient(90deg,#008b7b,#43c4a3)}
+.bar code{text-align:right}
+</style></head>
+<body>
+<aside><div class="logo"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#56ebc4"/><path d="M5 17h5l4-10 4 18 4-10h5" fill="none" stroke="#10283c" stroke-width="2.6" stroke-linejoin="round"/></svg>TCP Lab</div>
+<nav id="nav"></nav><div class="foot"><span class="dot"></span> 本地离线运行<br><small>TCP LAB　/　V 2.0</small></div></aside>
+<main>
+<header><div><small>传输层实验室　 /　 TCP</small><h1 id="title"></h1></div>
+<button id="guide">实验指南　?</button></header>
+<div id="settings">
+<label>实验场景<select id="mode"><option value="normal">正常传输</option><option value="fast">指定段丢失</option><option value="timeout">超时重传</option><option value="syn">首次 SYN 丢失</option><option value="fin">末次 ACK 丢失</option></select></label>
+<label id="dropWrap">丢失段<select id="drop"></select></label>
+<label>窗口<select id="w"><option>2</option><option>4</option><option selected>6</option><option>8</option></select></label>
+<label>段长<select id="mss"><option>1 B</option><option>64 B</option><option selected>128 B</option><option>512 B</option><option>1460 B</option></select></label>
+<label>RTT<select id="rtt"><option>20 ms</option><option selected>40 ms</option><option>100 ms</option></select></label>
+<label>RTO<select id="rto"><option>150 ms</option><option selected>240 ms</option><option>500 ms</option></select></label>
+</div>
+<section id="stage">
+<div class="stageHead"><b>实时拓扑</b><span class="mono" id="stamp"></span><div id="phase"></div></div>
+<div id="network"></div>
+<div id="playbar"><button id="play"></button><button id="prev" aria-label="上一步" title="上一步"></button><button id="next" aria-label="下一步" title="下一步"></button><button id="reset" title="重置" aria-label="重置"></button><input type="range" min="0" id="seek" aria-label="事件进度"><code id="count"></code><select id="speed" aria-label="播放速度"><option>0.5×</option><option selected>1×</option><option>2×</option><option>4×</option></select></div>
+</section>
+<div id="view"></div>
+<footer>TCP Lab　·　教学仿真　/　动画按事件回放，时间戳使用模型时钟。</footer>
+</main>
+<dialog id="help"><form method="dialog"><button style="float:right">关闭</button></form><h2>实验指南</h2>
+<h3>01　李耀阳 · 连接与逐跳转发</h3>点播放或按空格，左右键单步。选中握手第 2 步，查看双端不同的状态；将鼠标停在设备上了解转发行为。切到末次 ACK 丢失后点连接释放，观察 FIN 再发。
+<h3>02　陈榕 · 滑动窗口与报文</h3>选择指定段丢失、窗口 6、段长 128 B，在滑动窗口中跳到首次缺口。查看乱序缓存，然后切到报文分析，点击字段对照字节，在校验和页翻转一位。
+<h3>03　李世俊 · 重传与性能</h3>同样丢失第 2 段，比较窗口 4 和 6 时两种重传路径。拥塞控制页手动触发两类丢包，再到性能对比页导出实验数据。
+<p>以上为计划分工。每次切换场景或参数都会重算轨迹。窗口以 MSS 为单位，每段载荷等于一个 MSS。RTO 为固定超时阈值，MSL 取 60 秒。端点显示每步结束状态。</p></dialog>
+<script>// 同一批段共享一个 RTT；同一时刻按线序处理。只在首次发送时注入丢包。
+function simulate({mode='fast',mss=128,w=6,n=12,rtt=40,rto=240,drop=2,rate=0,seed=42}={}){
+ if(![w,n,mss,rtt,rto,drop].every(Number.isInteger)||w<1||w>32||mss<1||mss>1460||n<1||n>256||rtt<1||rto<=rtt)throw RangeError('参数超出教学模型范围')
+ let events=[],time=0,left='CLOSED',right='LISTEN',base=0,next=0,rcv=0,dup=0,retries=0,fast=0,delivered=new Set()
+ const rng=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
+ const seq=i=>101+i*mss
+ function emit(stage,dir,flag,s,a,note,extra={}){
+  const bits=dir?((a==null?0:16)|(flag.includes('SYN')?2:0)|(flag.includes('FIN')?1:0)):0
+  events.push({time,stage,dir,flag,seq:s,ack:a,bits,note,len:0,left,right,base,next,rcv,dup,retries,fast,win:w*mss,buffer:[...delivered].filter(x=>x>=rcv),...extra})
+ }
+ const half=()=>time+=rtt/2
+ left='SYN-SENT'
+ if(mode==='syn'){
+  half();emit(0,1,'SYN',100,null,'首个 SYN 在路上丢失，服务器仍在监听。',{lost:true})
+  time=rto;emit(0,0,'RTO',null,null,'连接计时器到期，客户端用相同初始序号重试。')
+ }
+ half();right='SYN-RECEIVED';emit(0,1,'SYN',100,null,'客户端以 100 为初始序号请求连接。服务器收到 SYN，准备应答。',{retry:mode==='syn'})
+ half();left='ESTABLISHED';emit(0,-1,'SYN + ACK',500,101,'服务器确认 101，同时给出自己的初始序号 500。客户端已建立连接，服务器仍在等待确认。')
+ half();right='ESTABLISHED';emit(0,1,'ACK',101,501,'确认号 501 表示已收到服务器的 SYN。纯 ACK 不占序号，两端现在都已建立连接。')
+ const start=time
+ function data(k,lost,reason){
+  if(!reason)next++
+  else retries++
+  const disorder=k>rcv
+  if(!lost){delivered.add(k);while(delivered.has(rcv))rcv++}
+  const label='第 '+(k+1)+' 段'
+  emit(1,1,reason||'DATA',seq(k),501,lost?label+'在路由器处丢失，接收端未收到该段。':disorder?label+'乱序到达，先缓存。仍期待序号 '+seq(rcv)+'。':label+'送达，连续字节已收到 '+(seq(rcv)-1)+'，下一期望序号为 '+seq(rcv)+'。',{k,len:mss,lost,retry:!!reason,disorder:disorder&&!lost})
+  return rcv
+ }
+ function acknowledge(to){
+  if(to===base)dup++
+  else {base=to;dup=0}
+  emit(1,-1,dup?'DUP ACK':'ACK',501,seq(to),dup?'第 '+dup+' 个重复确认，缺口仍在 '+seq(to)+'。'+(dup===3?'达到快速重传阈值。':''):'累计确认到 '+(seq(to)-1)+'，发送窗口左沿移至 '+seq(to)+'。')
+ }
+ while(base<n){
+  const limit=Math.min(base+w,n),acks=[]
+  half()
+  for(let k=next;k<limit;k++){
+   const lost=mode==='bench'?rng()<rate:mode==='timeout'?k===limit-1&&base===0:mode==='fast'&&k===drop-1
+   const to=data(k,lost,'')
+   if(!lost)acks.push(to)
+  }
+  half();acks.forEach(acknowledge)
+  while(base<limit){
+   const quick=dup>=3
+   if(quick)fast++
+   else{time+=rto-rtt;emit(1,0,'RTO',null,null,'未收到足够的重复确认。等待重传计时器到期，补发序号 '+seq(base)+'。')}
+   half();const to=data(base,false,quick?'快速重传':'超时重传');half();acknowledge(to)
+  }
+ }
+ const duration=time-start,end=seq(n)
+ half();left='FIN-WAIT-1';right='CLOSE-WAIT';emit(2,1,'FIN + ACK',end,501,'客户端结束发送。服务器仍可向客户端发送剩余数据。')
+ half();left='FIN-WAIT-2';emit(2,-1,'ACK',501,end+1,'FIN 消耗一个序号，服务器先确认客户端关闭。')
+ half();left='TIME-WAIT';right='LAST-ACK';emit(2,-1,'FIN + ACK',501,end+1,'服务器也结束发送，等待客户端的最后确认。')
+ if(mode==='fin'){
+  half();emit(2,1,'ACK',end+1,502,'最后的确认丢失。服务器未能关闭。',{lost:true})
+  time+=rto-rtt/2;emit(2,-1,'FIN + ACK',501,end+1,'服务器超时重发 FIN，客户端重新确认并重启等待。',{retry:true})
+ }
+ half();right='CLOSED';emit(2,1,'ACK',end+1,502,'服务器收到最后的 ACK，客户端继续等待，以便应答可能重发的 FIN。')
+ time+=120000;left='CLOSED';emit(2,0,'2 MSL',null,null,'本例取 MSL 为 60 秒。等待压缩演示，双方均已关闭。')
+ return {events,n,w,mss,rtt,rto,duration,retries,fast,efficiency:n/(n+retries)*100,goodput:n*mss*8/duration}
+}
+// 独立的 Reno 教学曲线：每轮更新一次，快速恢复另记进入和退出两个采样点。
+function reno(actions){
+ let cwnd=1,ssthresh=8,history=[{cwnd,ssthresh,state:'慢开始'}]
+ for(const action of actions){
+  let state
+  if(action==='ok'){state=cwnd<ssthresh?'慢开始':'拥塞避免';cwnd=cwnd<ssthresh?Math.min(2*cwnd,ssthresh):cwnd+1}
+  else{
+   ssthresh=Math.max(2,Math.floor(cwnd/2))
+   if(action==='dup'){history.push({cwnd:ssthresh+3,ssthresh,state:'快重传 / 快恢复'});cwnd=ssthresh;state='恢复完成'}
+   else{cwnd=1;state='超时回退'}
+  }
+  history.push({cwnd,ssthresh,state})
+ }
+ return history
+}
+if(typeof module!=='undefined')module.exports={simulate,reno}
+
+;
+// IPv4 伪首部与 TCP 基本首部都按网络字节序排列。
+function sum16(bytes) {
+  let sum = 0;
+  const steps = [];
+  for (let i = 0; i < bytes.length; i += 2) {
+    const word = bytes[i] * 256 + (bytes[i + 1] ?? 0),
+      before = sum,
+      raw = sum + word;
+    sum = (raw & 65535) + (raw >>> 16);
+    steps.push({ word, before, raw, sum });
+  }
+  return { steps, sum, check: 65535 - sum };
+}
+const hosts = [
+  { ip: [192, 168, 1, 10], port: 49152 },
+  { ip: [192, 168, 2, 20], port: 8080 },
+];
+function segment(r, flip = false) {
+  if (!r.dir) return null;
+  const [src, dst] = r.dir === 1 ? hosts : [...hosts].reverse();
+  const bytes = new Uint8Array(32 + r.len),
+    v = new DataView(bytes.buffer);
+  bytes.set([...src.ip, ...dst.ip, 0, 6]);
+  v.setUint16(10, 20 + r.len);
+  v.setUint16(12, src.port);
+  v.setUint16(14, dst.port);
+  v.setUint32(16, r.seq);
+  v.setUint32(20, r.ack ?? 0);
+  bytes[24] = 0x50;
+  bytes[25] = r.bits;
+  v.setUint16(26, r.win ?? 8192);
+  for (let n = 0; n < r.len; n++) bytes[n + 32] = 65 + ((r.seq - 101 + n) % 26);
+  const send = sum16(bytes);
+  v.setUint16(28, send.check);
+  const wire = bytes.slice();
+  if (flip) wire[r.len ? 32 : 27] ^= 1;
+  return { src, dst, bytes, wire, send, receive: sum16(wire) };
+}
+if (typeof module !== "undefined") module.exports = { sum16, segment };
+
+;
+const $=id=>document.getElementById(id)
+const paths=[
+'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+'M2 5h20v14H2zM7 5v14M12 5v14M17 5v14',
+'M3 9a9 9 0 1 1 1 9M3 3v6h6M12 7v5l4 2',
+'M2 12h5l3-8 4 16 3-8h5',
+'M5 3h14v18H5zM8 7h8M8 11h8M8 15h4',
+'M3 3v18h18M7 16v-4m5 4V6m5 10V9',
+'M6 4v16M19 4 8 12l11 8z','M18 4v16M5 4l11 8-11 8z','M3 9a9 9 0 1 1 1 9M3 3v6h6','M6 4v16l13-8z','M8 5v14M16 5v14']
+const icon=i=>'<svg width="19" height="19" viewBox="0 0 24 24" fill="'+([6,7,9].includes(i)?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[i]+'"/></svg>'
+function device(i){
+ const ports=Array.from({length:7},(_,j)=>'<rect x="'+(17+j*8)+'" y="51" width="6" height="5" rx="1" fill="#142a4a"/><circle cx="'+(20+j*8)+'" cy="59" r="1" fill="#56edbe"/>').join('')
+ const shapes=[
+ '<path d="M40 59h16l3 10 12 4v4H25v-4l12-4z" fill="#718db0"/><rect x="8" y="8" width="80" height="55" rx="6" fill="#1a3558"/><rect x="12" y="12" width="72" height="43" rx="3" fill="url(#blue0)"/><path d="m27 28 7 6-7 6m12 0h15" stroke="white" stroke-width="3" fill="none"/><circle cx="48" cy="59" r="1.5" fill="#70eac9"/>',
+ '<path d="M8 45 20 26h56l12 19v16H8z" fill="#8aa5ca"/><rect x="8" y="44" width="80" height="20" rx="3" fill="#38577d"/><path d="M28 34h36l-5-4m9 9H32l5 4" fill="none" stroke="white" stroke-width="2"/>'+ports,
+ '<path d="M10 32v24a38 14 0 0 0 76 0V32" fill="url(#blue2)"/><ellipse cx="48" cy="32" rx="38" ry="16" fill="#538cf5"/><path d="M26 32h15l-5-4m34 4H55l5 4M48 30V20l-5 4m5 10v10l5-4" fill="none" stroke="white" stroke-width="2.5"/><circle cx="35" cy="57" r="2" fill="#75efc2"/><circle cx="43" cy="58" r="2" fill="#75efc2"/>',
+ '',
+ [0,1,2].map(j=>'<g transform="translate(0 '+j*21+')"><path d="M17 17 26 8h44l9 9" fill="#9db7cc"/><rect x="17" y="16" width="62" height="18" rx="3" fill="#1b5261"/><path d="M24 25h26" stroke="#638c9c" stroke-width="4"/><circle cx="66" cy="25" r="3" fill="#64f1bf"/></g>').join('')
+ ]
+ return '<svg viewBox="0 0 96 90"><defs><linearGradient id="blue'+i+'" x2="1" y2="1"><stop stop-color="#4288ff"/><stop offset="1" stop-color="#1442ad"/></linearGradient></defs><ellipse cx="48" cy="80" rx="35" ry="5" fill="#183a6b" opacity=".09"/>'+(shapes[i]||shapes[1])+'</svg>'
+}
+const nodes=['客户端','交换机 S1','路由器 R1','交换机 S2','服务器']
+const subs=['192.168.1.10','LAN 01','跨网段转发','LAN 02','192.168.2.20']
+const tips=['源端口 49152，远端不在本子网，帧交给默认网关。','按目的 MAC 转发，学习源 MAC。','依据目的 IP 选择出接口，TTL 减 1，重新封装二层帧。','向本地目标端口转发以太网帧。','监听 TCP 8080，返回累计确认。']
+function topology(e){
+ $('network').innerHTML='<div class="track"></div>'+nodes.map((name,i)=>'<div class="node" style="left:'+(10+20*i)+'%" title="'+tips[i]+'">'+device(i)+'<b>'+name+'</b><small>'+subs[i]+'</small><em>'+(i===0?e.left:i===4?e.right:'')+'</em></div>').join('')+'<div id="packet" class="'+(e.lost?'red':e.dir<0?'green':'')+'">'+(e.dir?(e.dir>0?'':'← ')+e.flag+(e.dir>0?' →':''):e.flag)+'</div>'
+ const pos=e.dir===1?[10,30,50,70,90]:e.dir===-1?[90,70,50,30,10]:[50,50]
+ if(e.lost)pos.splice(2,3,50)
+ if(e.lost)$('packet').textContent='× '+e.flag
+ return $('packet').animate(pos.map(x=>({left:x+'%'})),{duration:1650,fill:'forwards'})
+}
+
+;
+function windowView(){
+ const e=currentEvent()
+ function strip(receiver){
+ return '<div class="strip">'+Array.from({length:run.n},(_,i)=>{
+ const kind=receiver?i<e.rcv?'done':e.buffer.includes(i)?'cache':'':i<e.base?'done':i<e.next?'flight':i<e.base+run.w?'ready':''
+ return '<div class="'+kind+(e.k===i?' mark':'')+'">'+(i+1)+'<small>'+ (101+i*run.mss)+'</small></div>'
+ }).join('')+'</div>'
+ }
+ return '<article><div class="rowTitle"><h3>发送窗口 · '+run.w+' MSS</h3><small>上行段号 / 下行起始序号</small></div>'+strip(false)+'<div class="legend"><span class="b">■ 已确认</span><span class="a">■ 在途或待确认</span><span>□ 可发送</span><span class="muted">■ 窗外</span></div><h3>接收缓存 · 下一期望序号 '+(101+e.rcv*run.mss)+'</h3>'+strip(true)+'<div class="legend"><span class="b">■ 连续到达</span><span class="bad">■ 乱序缓存</span><span class="muted">■ 未收到</span></div><p>'+e.note+'</p><div class="links">'+jumpBtn('首段',3)+run.events.map((x,i)=>x.lost||x.retry?jumpBtn(x.lost?'首次缺口':'补发',i):'').join('')+link('恢复路径',2)+'</div></article>'
+}
+const hex=(n,w=4)=>n.toString(16).toUpperCase().padStart(w,'0')
+function inspector(){
+ const e=currentEvent(),p=segment(e,flip)
+ if(!p)return '<article><h3>'+e.flag+' · 本地计时</h3><p>'+e.note+' 本步无 TCP 首部。</p>'+jumpBtn('上一报文',index-1)+'</article>'
+ const fields=[
+ ['源端口',p.src.port,0,2,'发送应用的端口'],['目的端口',p.dst.port,2,2,'接收应用的端口'],['SEQ',e.seq,4,4,'本段首字节序号，SYN、FIN 各占一个序号'],['ACK',e.ack??0,8,4,e.ack===null?'确认标志未置位':'下一期望字节序号'],['偏移',5,12,1,'高 4 位，首部长度为 5 × 4 字节'],['保留',0,12,1,'低 4 位，未启用扩展'],['标志',hex(e.bits,2),13,1,'CWR ECE URG ACK PSH RST SYN FIN · '+e.bits.toString(2).padStart(8,'0')],['窗口',e.win,14,2,'通告窗口，单位为字节'],['校验和',hex(p.send.check),16,2,'覆盖伪首部、首部和载荷'],['紧急指针',0,18,2,'URG 未置位']]
+ const [k,v,offset,width,help]=fields[field]
+ const header='<div class="grid">'+fields.map(([name,value,start,len],i)=>'<button data-field="'+i+'" class="'+(field===i?'chosen':'')+'" style="grid-column:span '+(start===12?1:len*2)+'">'+name+'<code>'+value+'</code></button>').join('')+'</div><p>'+k+' · '+help+'</p><small>TCP 字节流 · 从 0 开始计数</small><div class="hex">'+Array.from(p.bytes.slice(12),(byte,i)=>'<span class="'+(i>=offset&&i<offset+width?'hot':'')+'">'+hex(byte,2)+'</span>').join('')+'</div>'
+ const check='<p>IPv4 伪首部 12 B ＋ TCP 首部 20 B ＋ 载荷 '+e.len+' B。'+(e.len%2?'末尾补零，仅供计算。':'')+'</p><code>'+Array.from(p.bytes.slice(0,12),x=>hex(x,2)).join(' ')+'</code><p>发送时校验字段置零，16 位反码和取反。</p><h3>~0x'+hex(p.send.sum)+' = 0x'+hex(p.send.check)+'</h3><p class="'+(flip?'bad':'b')+'">副本复算 0x'+hex(p.receive.sum)+(flip?'　失败 · 已翻转'+(e.len?'载荷':'窗口')+'最低位':'　通过')+'</p><button id="flip">'+(flip?'恢复副本':'翻转 1 位')+'</button>'+[p.send,p.receive].map((part,i)=>'<details><summary>'+(i?'验证':'发送')+'端 · 展开逐字计算</summary><div class="scroll"><table><thead><tr><th>来源</th><th>前值</th><th>加数</th><th>原和</th><th>回卷</th></tr></thead><tbody>'+part.steps.map((s,j)=>'<tr><td>'+(j<6?'伪首部':j<16?'首部':'载荷')+'</td><td>'+hex(s.before)+'</td><td>'+hex(s.word)+'</td><td>'+hex(s.raw)+'</td><td>'+hex(s.sum)+'</td></tr>').join('')+'</tbody></table></div></details>').join('')
+ return '<article><div class="tabs"><button data-tab="0" class="'+(!tab?'active':'')+'">首部位图</button><button data-tab="1" class="'+(tab?'active':'')+'">校验和</button></div><p class="mono">'+p.src.ip.join('.')+' → '+p.dst.ip.join('.')+'</p>'+(tab?check:header)+'</article>'
+}
+
+;
+let actions=['ok','ok','ok','ok','ok','dup','ok','ok','ok','timeout','ok','ok']
+let configs=[[0,4,20],[5,4,20],[10,4,20],[5,8,20],[5,8,100]]
+const button=(action,label)=>'<button data-action="'+action+'">'+label+'</button>'
+function congestion(){
+ const h=reno(actions),last=h.at(-1),max=Math.max(12,...h.map(x=>x.cwnd))+1
+ const X=i=>50+i*810/Math.max(1,h.length-1),Y=n=>287-250*n/max
+ const line=(key,color)=>'<polyline fill="none" stroke="'+color+'" stroke-width="3" points="'+h.map((p,i)=>X(i)+','+Y(p[key])).join(' ')+'"/>'
+ const graph='<svg width="100%" viewBox="0 0 910 330" role="img" aria-label="拥塞窗口和阈值曲线">'+[0,1,2,3,4].map(i=>'<path stroke="#dce5ee" d="M45 '+Y(i*max/4)+'h830"/><text x="8" y="'+(Y(i*max/4)+4)+'">'+(i*max/4).toFixed(1)+'</text>').join('')+line('ssthresh','#008671')+line('cwnd','#215eed')+h.map((p,i)=>'<circle fill="'+(/超时|快重/.test(p.state)?'#dc5328':'#215eed')+'" cx="'+X(i)+'" cy="'+Y(p.cwnd)+'" r="5"><title>'+p.state+' · '+p.cwnd+' MSS</title></circle><text x="'+X(i)+'" y="'+(Y(p.cwnd)-12)+'" text-anchor="middle">'+p.cwnd+'</text><text x="'+X(i)+'" y="314" text-anchor="middle">'+i+'</text>').join('')+'</svg>'
+ return '<article><div class="rowTitle"><h2>TCP Reno · 窗口演变</h2><div class="links">'+button('clear','清空轨迹')+button('sample','示例轨迹')+'</div></div>'+metrics([['当前阶段',last.state],['拥塞窗口 / MSS',last.cwnd],['慢开始阈值 / MSS',last.ssthresh]])+'<div class="legend"><b class="a">● cwnd</b><b class="b">━ ssthresh</b><b class="bad">● 丢包响应</b><small>横轴为状态采样点</small></div>'+graph+'<div class="tools">'+button('ok','确认一轮数据')+button('dup','三个重复 ACK')+button('timeout','超时丢包')+button('undo','撤销一步')+'</div><p>独立教学曲线。假设在途量等于 cwnd，慢开始每轮翻倍至阈值，拥塞避免每轮增加 1 MSS。发生丢包时阈值取在途量的一半，最少 2 MSS。三个重复 ACK 时先升至新阈值 + 3，再以完整确认退出恢复；超时则回到 1 MSS。</p><small>窗口小于 4 时无法构造三个后续段。每轮按一次确认操作推进，最多 28 个采样点，可撤销或清空。</small></article>'
+}
+function stats(){return configs.map(([rate,w,rtt])=>{const r=simulate({mode:'bench',n:100,mss:512,w,rtt,rate:rate/100,seed:42});return [rate,w,rtt,r.duration,r.retries,r.fast,r.efficiency.toFixed(2),r.goodput.toFixed(2)]})}
+const columns=['丢包概率 %','窗口 MSS','RTT ms','耗时 ms','重传','快速重传','效率 %','有效吞吐 kb/s']
+function benchmark(){
+ const rows=stats(),peak=Math.max(...rows.map(r=>+r[7]))
+ return '<article><div class="rowTitle"><h2>传输性能对照</h2><button class="primary" data-action="csv">导出 CSV ↓</button></div><p>每组使用 100 段 × 512 B，相同随机种子 42。只对各段首次发送抽样丢包，重传必达。</p><div class="tools"><label>丢包概率<select id="rate">'+[0,5,10,15,20,30].map(i=>'<option>'+i+'%</option>').join('')+'</select></label><label>窗口<select id="bw"><option>2</option><option>4</option><option>6</option><option>8</option></select></label><label>RTT<select id="delay"><option>20 ms</option><option>40 ms</option><option>100 ms</option></select></label>'+button('add','添加实验')+button('restore','恢复预设')+'</div><h3 style="margin:22px 0">有效吞吐量　<small>kb/s</small></h3>'+rows.map((r,i)=>'<div class="bar"><small>组 '+(i+1)+'　'+r[0]+'% / '+r[1]+' / '+r[2]+' ms</small><div><i style="width:'+100*r[7]/peak+'%"></i></div><code>'+r[7]+'</code></div>').join('')+'<div class="scroll" style="margin:20px 0"><table><thead><tr><th>组</th>'+columns.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,i)=>'<tr><td>'+(i+1)+'</td>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><small>数据阶段按窗口分批，每批 1 RTT。快速补发额外消耗 1 RTT，超时补发额外消耗 240 ms。效率 = 唯一载荷 / 总发送载荷；有效吞吐量 = 唯一载荷位数 / 数据阶段毫秒数。忽略带宽、排队、首部和连接开销，结果不能代表实际链路测速。</small></article>'
+}
+function experiment(a){
+ if(a==='csv'){
+ const blob=new Blob(['\uFEFF'+[columns,...stats()].map(x=>x.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})
+ const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='TCP-Lab-性能对照.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);return
+ }
+ if(a==='add')configs.push([val('rate'),val('bw'),val('delay')])
+ if(a==='restore')configs.length=5
+ if(a==='undo')actions.pop()
+ if(a==='clear')actions=[]
+ if(a==='sample')actions=['ok','ok','ok','ok','ok','dup','ok','ok','ok','timeout','ok','ok']
+ if(['dup','timeout','ok'].includes(a))actions.push(a)
+ detail()
+}
+
+;
+const titles=['连接全流程','滑动窗口','丢包与重传','拥塞控制','报文分析','性能对比']
+const stages=['建立连接','数据传输','连接释放']
+let page=0,run,index=0,playing=false,clock,motion,field=2,tab=0,flip=false,filter='all'
+const currentEvent=()=>run.events[index]
+const val=id=>parseInt($(id).value)
+const tone=e=>e.lost||!e.dir?'bad':e.dir===1?'a':'b'
+const metrics=items=>'<div class="metrics">'+items.map(([name,value])=>'<div><small>'+name+'</small><b>'+value+'</b></div>').join('')+'</div>'
+const jumpBtn=(name,i)=>'<button data-step="'+i+'">'+name+'</button>'
+const link=(name,i)=>'<button data-page="'+i+'">'+name+' ↗</button>'
+function log(){
+ const tr=run.events.map((e,j)=>{
+ if(filter!=='all'&&!(filter==='loss'?(e.lost||e.retry||!e.dir):filter==='data'?e.len:e.stage===+filter))return ''
+ return '<tr data-step="'+j+'" class="'+(j===index?'sel':'')+'"><td>'+String(j+1).padStart(2,'0')+'</td><td class="'+tone(e)+'">'+(e.dir===1?'客户 → 服务':e.dir?'服务 → 客户':'本地计时')+'</td><td><span class="badge '+tone(e)+'">'+(e.lost?'× ':'')+e.flag+'</span></td><td>'+(e.seq??'—')+'</td><td>'+(e.ack??'—')+'</td><td>'+e.len+'</td></tr>'
+ }).join('')
+ return '<section><div class="head"><b>交互时序</b><select aria-label="报文筛选" id="filter">'+[['all','全部事件'],['0','握手'],['data','载荷'],['loss','丢失 / 恢复 / 计时'],['2','挥手']].map(([k,v])=>'<option value="'+k+'" '+(filter===k?'selected':'')+'>'+v+'</option>').join('')+'</select></div><div class="scroll" id="list"><table><thead><tr><th>步骤</th><th>方向</th><th>事件</th><th>SEQ</th><th>ACK</th><th>字节</th></tr></thead><tbody>'+tr+'</tbody></table></div></section>'
+}
+function summary(){
+ const e=currentEvent()
+ return '<article><div class="rowTitle"><b>事件解读</b><small>步骤 '+(index+1)+' · '+stages[e.stage]+'</small></div><h2 style="margin-top:14px" class="'+tone(e)+'">'+e.flag+(e.lost?'　途中丢失':e.len?'　'+e.len+' B':'')+'</h2><p>'+e.note+'</p>'+metrics([['累计确认 / B',e.base*run.mss],['未确认 / 段',e.next-e.base],['数据重传',e.retries]])+'<div class="links">'+link('首部与校验',4)+link('窗口状态',1)+'</div></article>'
+}
+function recovery(){
+ const e=currentEvent()
+ return '<article><div class="rowTitle"><h3>恢复路径</h3><small>当前配置的完整轨迹</small></div><div class="links" style="margin:12px 0"><button data-demo="4">窗口 4 · 超时</button><button data-demo="6">窗口 6 · 快重传</button></div><p>两组均丢失第 2 段。窗口 4 仅有两个后续段，窗口 6 有四个。第 3 个重复 ACK 触发快速重传，模型在本批确认处理后发出补段。</p><div class="links">'+run.events.map((x,i)=>x.lost||x.dup&&x.flag==='DUP ACK'||x.retry||x.flag==='RTO'?jumpBtn((i+1)+' · '+(x.lost?'丢失':x.flag)+(x.flag==='DUP ACK'?' ×'+x.dup:''),i):'').join('')+'</div>'+metrics([['当前重复 ACK',e.dup],['本次快速重传',run.fast],['本次超时重传',run.retries-run.fast]])+'</article>'
+}
+function detail(){
+ $('view').innerHTML=page===3?congestion():page===5?benchmark():page===1?windowView():'<div class="split">'+(page===2?recovery():log())+(page===4?inspector():summary())+'</div>'
+ const list=$('list'),sel=list?.querySelector('.sel')
+ if(sel)list.scrollTop=sel.offsetTop-list.querySelector('table').offsetTop-115
+ if(page===3){const h=reno(actions);for(const b of document.querySelectorAll("[data-action]")){const a=b.dataset.action;b.disabled=(a==="dup"&&(h.at(-1).cwnd<4||h.length>=27))||(["ok","timeout"].includes(a)&&h.length>=28)||(a==="undo"&&!actions.length)}}
+ if($('filter'))$('filter').onchange=()=>{pause();filter=$('filter').value;detail()}
+}
+function pause(){
+ playing=false;clock?.pause();motion?.pause();$('play').innerHTML=icon(9)+'播放'
+}
+function show(i,auto=false){
+ clock?.cancel();motion?.cancel();index=i;flip=false;playing=auto
+ const e=currentEvent()
+ $('stamp').textContent='T + '+e.time+' ms'
+ $('phase').innerHTML=stages.map((s,n)=>'<button class="'+(e.stage===n?'active':'')+'" data-step="'+run.events.findIndex(x=>x.stage===n)+'">0'+(n+1)+'　'+s+'</button>').join('')
+ $('prev').disabled=!i;$('next').disabled=i===run.events.length-1
+ $('count').textContent=(i+1)+' / '+run.events.length
+ $('seek').max=run.events.length-1;$('seek').value=i
+ $('play').innerHTML=auto?icon(10)+'暂停':icon(9)+'播放'
+ motion=topology(e)
+ clock=$('count').animate([{opacity:1},{opacity:1}],2200)
+ clock.onfinish=()=>{if(playing){if(index+1<run.events.length)show(index+1,true);else pause()}}
+ speed();detail()
+}
+function speed(){for(const a of [motion,clock])if(a)a.playbackRate=parseFloat($('speed').value)}
+function rebuild(){
+ $('dropWrap').hidden=$('mode').value!=='fast'
+ run=simulate({mode:$('mode').value,drop:val('drop'),mss:val('mss'),rtt:val('rtt'),rto:val('rto'),w:val('w')})
+ filter='all'
+ show(page===1?3:page===2?Math.max(0,run.events.findIndex(x=>x.lost)):0)
+}
+function navigate(n){
+ pause();page=n;filter='all'
+ $('title').textContent=titles[n]
+ $('nav').innerHTML=titles.map((t,i)=>(i===0?'<small>仿真实验</small>':i===4?'<small>分析工具</small>':'')+'<button data-page="'+i+'" class="'+(n===i?'active':'')+'">'+icon(i)+t+'</button>').join('')
+ $('settings').hidden=$('stage').hidden=n===3||n===5
+ if(n===2&&$('mode').value==='normal'){$('mode').value='fast';rebuild()}
+ else if(n===1&&index<3)show(3)
+ else if(n===3||n===5)detail()
+ else show(index)
+}
+$('drop').innerHTML=Array.from({length:12},(_,i)=>'<option>'+(i+1)+'</option>').join('')
+$('drop').value='2'
+$('settings').onchange=rebuild
+$('guide').onclick=()=>{pause();$('help').showModal()}
+$('speed').onchange=speed
+$('seek').oninput=()=>show(val('seek'))
+;['prev','next','reset'].forEach((id,i)=>{$(id).innerHTML=icon(i+6);$(id).onclick=()=>show(i===2?0:index+(i?1:-1))})
+$('play').onclick=()=>{
+ if(playing)return pause()
+ if(index===run.events.length-1||clock.playState!=='paused')show(index===run.events.length-1?0:index,true)
+ else{playing=true;clock.play();if(motion.currentTime<1650)motion.play();$('play').innerHTML=icon(10)+'暂停'}
+}
+document.addEventListener('click',ev=>{
+ const el=ev.target.closest('button,tr[data-step]');if(!el)return
+ const d=el.dataset
+ if(d.page!=null)navigate(+d.page)
+ if(d.step!=null)show(+d.step)
+ if(d.demo){$('mode').value='fast';$('drop').value=2;$('w').value=d.demo;rebuild()}
+ if(d.field!=null){pause();field=+d.field;detail()}
+ if(d.tab!=null){pause();tab=+d.tab;detail()}
+ if(el.id==='flip'){pause();flip=!flip;detail()}
+ if(d.action)experiment(d.action)
+})
+document.onkeydown=e=>{
+ if($('help').open||$('stage').hidden||e.target.closest('select,input,summary'))return
+ if(e.key==='ArrowRight')$('next').click()
+ else if(e.key==='ArrowLeft')$('prev').click()
+ else if(e.code==='Space'&&!e.target.closest('button'))$('play').click()
+ else return
+ e.preventDefault()
+}
+rebuild();navigate(0)
+</script></body></html>

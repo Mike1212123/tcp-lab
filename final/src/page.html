@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TCP Lab · 网络协议实验室</title><style>/*STYLE*/</style></head>
+<body>
+<aside><div class="logo"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#56ebc4"/><path d="M5 17h5l4-10 4 18 4-10h5" fill="none" stroke="#10283c" stroke-width="2.6" stroke-linejoin="round"/></svg>TCP Lab</div>
+<nav id="nav"></nav><div class="foot"><span class="dot"></span> 本地离线运行<br><small>TCP LAB　/　V 2.0</small></div></aside>
+<main>
+<header><div><small>传输层实验室　 /　 TCP</small><h1 id="title"></h1></div>
+<button id="guide">实验指南　?</button></header>
+<div id="settings">
+<label>实验场景<select id="mode"><option value="normal">正常传输</option><option value="fast">指定段丢失</option><option value="timeout">超时重传</option><option value="syn">首次 SYN 丢失</option><option value="fin">末次 ACK 丢失</option></select></label>
+<label id="dropWrap">丢失段<select id="drop"></select></label>
+<label>窗口<select id="w"><option>2</option><option>4</option><option selected>6</option><option>8</option></select></label>
+<label>段长<select id="mss"><option>1 B</option><option>64 B</option><option selected>128 B</option><option>512 B</option><option>1460 B</option></select></label>
+<label>RTT<select id="rtt"><option>20 ms</option><option selected>40 ms</option><option>100 ms</option></select></label>
+<label>RTO<select id="rto"><option>150 ms</option><option selected>240 ms</option><option>500 ms</option></select></label>
+</div>
+<section id="stage">
+<div class="stageHead"><b>实时拓扑</b><span class="mono" id="stamp"></span><div id="phase"></div></div>
+<div id="network"></div>
+<div id="playbar"><button id="play"></button><button id="prev" aria-label="上一步" title="上一步"></button><button id="next" aria-label="下一步" title="下一步"></button><button id="reset" title="重置" aria-label="重置"></button><input type="range" min="0" id="seek" aria-label="事件进度"><code id="count"></code><select id="speed" aria-label="播放速度"><option>0.5×</option><option selected>1×</option><option>2×</option><option>4×</option></select></div>
+</section>
+<div id="view"></div>
+<footer>TCP Lab　·　教学仿真　/　动画按事件回放，时间戳使用模型时钟。</footer>
+</main>
+<dialog id="help"><form method="dialog"><button style="float:right">关闭</button></form><h2>实验指南</h2>
+<h3>01　李耀阳 · 连接与逐跳转发</h3>点播放或按空格，左右键单步。选中握手第 2 步，查看双端不同的状态；将鼠标停在设备上了解转发行为。切到末次 ACK 丢失后点连接释放，观察 FIN 再发。
+<h3>02　陈榕 · 滑动窗口与报文</h3>选择指定段丢失、窗口 6、段长 128 B，在滑动窗口中跳到首次缺口。查看乱序缓存，然后切到报文分析，点击字段对照字节，在校验和页翻转一位。
+<h3>03　李世俊 · 重传与性能</h3>同样丢失第 2 段，比较窗口 4 和 6 时两种重传路径。拥塞控制页手动触发两类丢包，再到性能对比页导出实验数据。
+<p>以上为计划分工。每次切换场景或参数都会重算轨迹。窗口以 MSS 为单位，每段载荷等于一个 MSS。RTO 为固定超时阈值，MSL 取 60 秒。端点显示每步结束状态。</p></dialog>
+<script>/*APP*/</script></body></html>

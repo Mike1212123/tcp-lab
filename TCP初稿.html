@@ -1,0 +1,81 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TCP Lab · 传输层实验室</title><style>*{box-sizing:border-box}body{margin:0;background:#f2f5fa;color:#162a46;font:15px/1.6 system-ui,sans-serif}header{background:#102746;color:#ced9ed;padding:16px max(4%,(100% - 1000px)/2)}header b{color:#73edca;letter-spacing:2px}small,strong{float:right;font-weight:400;font-size:13px}main{width:min(92%,1000px);margin:24px auto}h1{font-size:29px;margin:0 0 14px}nav,footer,#tabs,.stage{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav{gap:22px;margin-bottom:18px}button,select{font:inherit;color:inherit;background:white;border:1px solid #d2dceb;border-radius:8px;padding:7px 13px;cursor:pointer}button:hover,select:hover{border-color:#1464da}button:disabled{opacity:.4}#play{background:#155bd8;color:white;min-width:104px}section,article{background:white;border-radius:16px;border:1px solid #dde5ef;overflow:auto}#tabs{gap:0}#tabs span{flex:1;padding:12px 0;text-align:center;background:#e5ecf6;color:#536885}#tabs .active{background:#155bd8;color:white;font-weight:600}.stage{background:radial-gradient(#274268 1px,transparent 1px) 0 0/16px 16px,#102746;color:white;padding:56px 3%;text-align:center;font-size:18px;font-weight:600;flex-wrap:nowrap}.stage>div:not(.wire){width:22%}code{font:14px monospace;color:#74ebcd}.wire{position:relative;flex:1;border-top:2px dashed #7c98bc}.wire b,.wire span{position:absolute;width:100%;left:0;bottom:13px}.wire span{top:15px;bottom:auto;font:14px monospace;color:#d1e3ff}i{position:absolute;top:-8px;width:24px;height:14px;border-radius:4px;background:#63f2c9;box-shadow:0 0 16px #4edbb7;transform:translateX(-50%)}#note{padding:17px 24px;background:#eef6ff;color:#164585}footer{padding:16px 22px}strong{margin-left:auto}h2{font-size:18px;margin:22px 0 10px}h2 small,p{color:#60718a}table{border-collapse:collapse;width:100%;min-width:540px;text-align:left;font-size:14px}td,th{padding:9px 16px;border-bottom:1px solid #ebeff5}th{color:#58708b}tbody tr{cursor:pointer}tbody tr:hover,.current{background:#eaf3ff;color:#1055c8}.lost{color:#b94124}p{font-size:13px}
+@media(max-width:650px){.stage{padding:66px 1%;font-size:14px}code,.wire span{font-size:10px;overflow-wrap:anywhere}footer,nav{gap:6px;padding:8px}button,select{padding:6px;font-size:13px}header,small,h2 small{font-size:11px}.stage>div:not(.wire){width:25%}}
+</style>
+<header><b>⇄　TCP LAB</b>　 /　传输层实验室 <small>●　离线仿真</small></header>
+<main>
+<h1>TCP 连接的一生</h1>
+<nav><label>实验场景　<select id="scene"><option>正常传输</option><option>首次数据段丢失</option></select></label>
+<label>数据长度　<select id="size"><option>1</option><option>64</option><option selected>128</option><option>1460</option></select> B</label>
+<label>速度　<select id="speed"><option>1×</option><option>2×</option><option>4×</option></select></label></nav>
+<section><div id="tabs"></div>
+<div class="stage"><div>客户端<br><code id="left"></code></div>
+<div class="wire"><b id="flag"></b><i id="packet"></i><span id="nums"></span></div>
+<div>服务器<br><code id="right"></code></div></div>
+<div id="note" aria-live="polite"></div>
+<footer><button id="play">▶ 播放</button><button id="prev">上一步</button><button id="next">下一步</button><button id="reset">重置</button><strong id="count"></strong></footer>
+</section>
+<h2>事件记录 <small>点击任一行回放　/　状态按本步结束时显示</small></h2>
+<article><table><thead><tr><th>步骤<th>方向<th>事件<th>SEQ<th>ACK<th>载荷 B<th>结果</tr></thead><tbody id="log"></tbody></table></article>
+<p>教学模型 · 单段单向传输，RTO 与 2 MSL 为压缩时间事件。DATA 表示载荷，非 TCP 标志位。</p>
+</main><script>// 每行保存该次交互结束时的双端状态。方向 1 向右，-1 向左，0 为本地事件。
+function trace(n,loss){
+  if(!Number.isInteger(n)||n<1||n>1460) throw RangeError('1–1460 B')
+  const rows=[], end=101+n, up='ESTABLISHED'
+  function add(phase,dir,flag,seq,ack,left,right,note,len=0,lost=false){
+    rows.push({phase,dir,flag,seq,ack,left,right,note,len,lost})
+  }
+  add(0,1,'SYN',100,null,'SYN-SENT','SYN-RECEIVED','客户端选择初始序号 100。服务器收到 SYN，准备确认。')
+  add(0,-1,'SYN + ACK',500,101,up,'SYN-RECEIVED','SYN 占用一个序号。服务器确认 101，同时发出自己的初始序号 500。')
+  add(0,1,'ACK',101,501,up,up,'客户端确认 501。纯 ACK 不占序号，下一段仍从 101 开始。')
+  if(loss){
+    add(1,1,'DATA + ACK',101,501,up,up,'首次发送途中丢失。服务器仍在等待第 101 字节。',n,true)
+    add(1,0,'RTO',null,null,up,up,'重传计时器到期。发送端没有收到确认，将重发相同的字节范围。')
+  }
+  add(1,1,loss?'重传 + ACK':'DATA + ACK',101,501,up,up,(loss?'沿用原序号。':'')+'收到字节 101 至 '+(end-1)+'，共 '+n+' B。',n)
+  add(1,-1,'ACK',501,end,up,up,'确认号指向下一个期望字节。101 + '+n+' = '+end+'。')
+  add(2,1,'FIN + ACK',end,501,'FIN-WAIT-1','CLOSE-WAIT','客户端结束发送。服务器收到 FIN，仍可向客户端发送数据。')
+  add(2,-1,'ACK',501,end+1,'FIN-WAIT-2','CLOSE-WAIT','FIN 占一个序号。服务器确认客户端的关闭请求。')
+  add(2,-1,'FIN + ACK',501,end+1,'TIME-WAIT','LAST-ACK','服务器也结束发送。客户端收到 FIN，进入等待阶段并发回最后的确认。')
+  add(2,1,'ACK',end+1,502,'TIME-WAIT','CLOSED','服务器收到确认后关闭。客户端暂时保留状态，以便再次确认重发的 FIN。')
+  add(2,0,'2 MSL',null,null,'CLOSED','CLOSED','模拟等待两倍报文段最大生存时间结束。双方均已关闭。')
+  return rows
+}
+if(typeof module!=='undefined') module.exports=trace
+</script><script>const el=id=>document.getElementById(id)
+let rows,index,timer
+const phases=['三次握手','数据传输','四次挥手']
+function show(i){
+  index=i
+  const r=rows[i]
+  el('tabs').innerHTML=phases.map((s,j)=>'<span class="'+(j===r.phase?'active':'')+'">0'+(j+1)+'　'+s+'</span>').join('')
+  for(const key of ['left','right','note','flag'])el(key).textContent=r[key]
+  el('nums').textContent=r.dir?'SEQ '+r.seq+'   ACK '+(r.ack??'—')+(r.len?'   '+r.len+' B':''):'本地计时'
+  const p=el('packet')
+  p.getAnimations().forEach(a=>a.cancel())
+  p.hidden=!r.dir
+  p.style.background=r.lost?'#ff855d':'#63f2c9'
+  p.animate([{left:r.dir===1?'0%':'100%'},{left:r.lost?'50%':r.dir===1?'100%':'0%',opacity:r.lost?0:1}],{duration:1250/rate(),fill:'forwards'})
+  if(r.lost)el('flag').textContent+=' × 丢失'
+  el('count').textContent=(i+1)+' / '+rows.length
+  el('prev').disabled=!i
+  el('next').disabled=i===rows.length-1
+  el('log').innerHTML=rows.slice(0,i+1).map((x,j)=>'<tr class="'+(i===j?'current':'')+'" data-step="'+j+'">'+[j+1,x.dir===1?'客户 → 服务':x.dir?'服务 → 客户':'本地',x.flag,x.seq??'—',x.ack??'—',x.len,x.lost?'丢失':x.dir?'送达':'到期'].map(v=>'<td>'+v+'</td>').join('')+'</tr>').reverse().join('')
+}
+function rate(){return parseInt(el('speed').value)}
+function stop(){clearTimeout(timer);timer=null;el('play').textContent='▶ 播放'}
+function run(i){
+  show(i)
+  el('play').textContent='Ⅱ 暂停'
+  timer=setTimeout(()=>i+1<rows.length?run(i+1):stop(),2700/rate())
+}
+function reset(){stop();rows=trace(+el('size').value,!!el('scene').selectedIndex);show(0)}
+el('play').onclick=()=>{
+ if(timer){stop();el('packet').getAnimations().forEach(a=>a.pause())}
+ else run(index===rows.length-1?0:index)
+}
+el('prev').onclick=()=>{stop();show(index-1)}
+el('next').onclick=()=>{stop();show(index+1)}
+el('log').onclick=e=>{stop();show(+e.target.closest('tr').dataset.step)}
+el('scene').onchange=el('size').onchange=el('reset').onclick=reset
+reset()
+</script></html>

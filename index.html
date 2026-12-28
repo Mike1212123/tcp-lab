@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TCP Lab · 传输层实验室</title><link rel="stylesheet" href="src/style.css">
+<header><b>⇄　TCP LAB</b>　 /　传输层实验室 <small>●　离线仿真</small></header>
+<main>
+<h1>TCP 连接的一生</h1>
+<nav><label>实验场景　<select id="scene"><option>正常传输</option><option>首次数据段丢失</option></select></label>
+<label>数据长度　<select id="size"><option>1</option><option>64</option><option selected>128</option><option>1460</option></select> B</label>
+<label>速度　<select id="speed"><option>1×</option><option>2×</option><option>4×</option></select></label></nav>
+<section><div id="tabs"></div>
+<div class="stage"><div>客户端<br><code id="left"></code></div>
+<div class="wire"><b id="flag"></b><i id="packet"></i><span id="nums"></span></div>
+<div>服务器<br><code id="right"></code></div></div>
+<div id="note" aria-live="polite"></div>
+<footer><button id="play">▶ 播放</button><button id="prev">上一步</button><button id="next">下一步</button><button id="reset">重置</button><strong id="count"></strong></footer>
+</section>
+<h2>事件记录 <small>点击任一行回放　/　状态按本步结束时显示</small></h2>
+<article><table><thead><tr><th>步骤<th>方向<th>事件<th>SEQ<th>ACK<th>载荷 B<th>结果</tr></thead><tbody id="log"></tbody></table></article>
+<p>教学模型 · 单段单向传输，RTO 与 2 MSL 为压缩时间事件。DATA 表示载荷，非 TCP 标志位。</p>
+</main><script src="src/model.js"></script><script src="src/player.js"></script></html>

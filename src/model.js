@@ -3,7 +3,8 @@ function trace(n,loss){
   if(!Number.isInteger(n)||n<1||n>1460) throw RangeError('1–1460 B')
   const rows=[], end=101+n, up='ESTABLISHED'
   function add(phase,dir,flag,seq,ack,left,right,note,len=0,lost=false){
-    rows.push({phase,dir,flag,seq,ack,left,right,note,len,lost})
+    const bits=(ack===null?0:16)|(flag.includes("SYN")?2:0)|(flag.includes("FIN")?1:0)
+    rows.push({bits,phase,dir,flag,seq,ack,left,right,note,len,lost})
   }
   add(0,1,'SYN',100,null,'SYN-SENT','SYN-RECEIVED','客户端选择初始序号 100。服务器收到 SYN，准备确认。')
   add(0,-1,'SYN + ACK',500,101,up,'SYN-RECEIVED','SYN 占用一个序号。服务器确认 101，同时发出自己的初始序号 500。')

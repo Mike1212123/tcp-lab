@@ -5,7 +5,10 @@
 
 ## 当前版本
 直接打开 TCP初稿.html 即可离线演示。选“首次数据段丢失”和 1 B，点第 6 步，再选“校验和”并翻转 1 位。检查结果从 FFFF 变为 FEFF，恢复后通过。
-当前报告为 docs/中期检查报告-第三版.docx 和同名 PDF。开发时修改 index.html 和 src/，运行 node scripts/export.cjs 重新导出单文件。
+当前报告为 docs/中期检查报告-第四版.docx 和同名 PDF。开发时修改 index.html 和 src/，运行 node scripts/export.cjs 重新导出单文件。
 
 ## 最终版 F3
-[独立离线页面](final/TCP实验室.html) · [实验与说明](final/README.md) · [三人现场演示](final/docs/现场演示.md) · [最新交接](final/HANDOFF.md)。中期检查仍使用根目录单文件和第三版报告。
+[独立离线页面](final/TCP实验室.html) · [实验与说明](final/README.md) · [三人现场演示](final/docs/现场演示.md) · [最新交接](final/HANDOFF.md)。中期检查使用根目录单文件和第四版报告。
+
+## 当前检查与答辩材料
+[中期检查报告第四版](docs/中期检查报告-第四版.docx) · [最终版操作与答辩指南](final/docs/最终版操作与答辩指南.pdf)。第三版及更早的报告仅供存档。

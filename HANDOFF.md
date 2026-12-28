@@ -35,3 +35,6 @@
 
 ## 第二阶段 · 首部和校验内核
 src/checksum.js 已能构造含 IPv4 伪首部的 TCP 段并记录每次加法。界面接入见下方最新进展。node --test tests/*.cjs 覆盖奇偶长度、回卷、翻位、方向及重传。
+
+## 最终版入口
+开发和接力请读 [final/HANDOFF.md](final/HANDOFF.md)。上文属于中期检查版，快照为 midterm-v1。

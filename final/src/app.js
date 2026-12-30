@@ -1,11 +1,4 @@
-const titles = [
-  "连接全流程",
-  "滑动窗口",
-  "丢包与重传",
-  "拥塞控制",
-  "报文分析",
-  "性能对比",
-];
+const titles = ["连接全流程", "滑动窗口", "丢包与重传"];
 const stages = ["建立连接", "数据传输", "连接释放"];
 let page = 0,
   run,
@@ -14,9 +7,6 @@ let page = 0,
   clock,
   motion,
   flying,
-  field = 2,
-  tab = 0,
-  flip = false,
   filter = "all";
 const currentEvent = () => run.events[index];
 const val = (id) => parseInt($(id).value);
@@ -118,7 +108,6 @@ function summary() {
       ["数据重传", e.retries],
     ]) +
     '<div class="links">' +
-    link("首部与校验", 4) +
     link("窗口状态", 1) +
     "</div></article>"
   );
@@ -152,31 +141,17 @@ function recovery() {
 }
 function detail() {
   $("view").innerHTML =
-    page === 3
-      ? congestion()
-      : page === 5
-        ? benchmark()
-        : page === 1
-          ? windowView()
-          : '<div class="split">' +
-            (page === 2 ? recovery() : log()) +
-            (page === 4 ? inspector() : summary()) +
-            "</div>";
+    page === 1
+      ? windowView()
+      : '<div class="split">' +
+        (page === 2 ? recovery() : log()) +
+        summary() +
+        "</div>";
   const list = $("list"),
     sel = list?.querySelector(".sel");
   if (sel)
     list.scrollTop =
       sel.offsetTop - list.querySelector("table").offsetTop - 115;
-  if (page === 3) {
-    const h = reno(actions);
-    for (const b of document.querySelectorAll("[data-action]")) {
-      const a = b.dataset.action;
-      b.disabled =
-        (a === "dup" && (h.at(-1).cwnd < 4 || h.length >= 27)) ||
-        (["ok", "timeout"].includes(a) && h.length >= 28) ||
-        (a === "undo" && !actions.length);
-    }
-  }
   if ($("filter"))
     $("filter").onchange = () => {
       pause();
@@ -189,14 +164,13 @@ function pause() {
   clock?.pause();
   motion?.pause();
   flying?.pause();
-  $("play").innerHTML = icon(9) + "播放";
+  $("play").innerHTML = icon(6) + "播放";
 }
 function show(i, auto = false) {
   clock?.cancel();
   motion?.cancel();
   flying?.cancel();
   index = i;
-  flip = false;
   playing = auto;
   const e = currentEvent();
   $("stamp").textContent = "T + " + e.time + " ms";
@@ -219,7 +193,7 @@ function show(i, auto = false) {
   $("count").textContent = i + 1 + " / " + run.events.length;
   $("seek").max = run.events.length - 1;
   $("seek").value = i;
-  $("play").innerHTML = auto ? icon(10) + "暂停" : icon(9) + "播放";
+  $("play").innerHTML = auto ? icon(7) + "暂停" : icon(6) + "播放";
   motion = topology(e);
   clock = $("count").animate([{ opacity: 1 }, { opacity: 1 }], 2200);
   clock.onfinish = () => {
@@ -248,7 +222,7 @@ function rebuild() {
   filter = "all";
   show(
     page === 1
-      ? 3
+      ? run.events.findIndex((x) => x.len)
       : page === 2
         ? Math.max(
             0,
@@ -265,11 +239,7 @@ function navigate(n) {
   $("nav").innerHTML = titles
     .map(
       (t, i) =>
-        (i === 0
-          ? "<small>仿真实验</small>"
-          : i === 4
-            ? "<small>分析工具</small>"
-            : "") +
+        (i === 0 ? "<small>仿真实验</small>" : "") +
         '<button data-page="' +
         i +
         '" class="' +
@@ -280,12 +250,11 @@ function navigate(n) {
         "</button>",
     )
     .join("");
-  $("settings").hidden = $("stage").hidden = n === 3 || n === 5;
   if (n === 2 && $("mode").value === "normal") {
     $("mode").value = "fast";
     rebuild();
-  } else if (n === 1 && index < 3) show(3);
-  else if (n === 3 || n === 5) detail();
+  } else if (n === 1 && currentEvent().stage === 0)
+    show(run.events.findIndex((x) => x.len));
   else show(index);
 }
 $("drop").innerHTML = Array.from(
@@ -301,7 +270,7 @@ $("guide").onclick = () => {
 $("speed").onchange = speed;
 $("seek").oninput = () => show(val("seek"));
 ["prev", "next", "reset"].forEach((id, i) => {
-  $(id).innerHTML = icon(i + 6);
+  $(id).innerHTML = icon(i + 3);
   $(id).onclick = () => show(i === 2 ? 0 : index + (i ? 1 : -1));
 });
 $("play").onclick = () => {
@@ -315,18 +284,13 @@ $("play").onclick = () => {
       motion.play();
       flying?.play();
     }
-    $("play").innerHTML = icon(10) + "暂停";
+    $("play").innerHTML = icon(7) + "暂停";
   }
 };
 document.addEventListener("click", (ev) => {
   const el = ev.target.closest("button,tr[data-step]");
   if (!el) return;
   const d = el.dataset;
-  if (el.id === "custom") {
-    pause();
-    sandbox();
-    return;
-  }
   if (d.node != null) {
     pause();
     routeInfo(+d.node);
@@ -340,29 +304,11 @@ document.addEventListener("click", (ev) => {
     $("w").value = d.demo;
     rebuild();
   }
-  if (d.field != null) {
-    pause();
-    field = +d.field;
-    detail();
-  }
-  if (d.tab != null) {
-    pause();
-    tab = +d.tab;
-    detail();
-  }
-  if (el.id === "flip") {
-    pause();
-    flip = !flip;
-    detail();
-  }
-  if (d.action) experiment(d.action);
 });
 document.onkeydown = (e) => {
   if (
-    $("editor").open ||
     $("route").open ||
     $("help").open ||
-    $("stage").hidden ||
     e.target.closest("select,input,summary")
   )
     return;
@@ -372,6 +318,5 @@ document.onkeydown = (e) => {
   else return;
   e.preventDefault();
 };
-$("editorBody").oninput = compute;
 rebuild();
 navigate(0);

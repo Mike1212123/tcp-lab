@@ -3,9 +3,6 @@ const paths = [
   "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
   "M2 5h20v14H2zM7 5v14M12 5v14M17 5v14",
   "M3 9a9 9 0 1 1 1 9M3 3v6h6M12 7v5l4 2",
-  "M2 12h5l3-8 4 16 3-8h5",
-  "M5 3h14v18H5zM8 7h8M8 11h8M8 15h4",
-  "M3 3v18h18M7 16v-4m5 4V6m5 10V9",
   "M6 4v16M19 4 8 12l11 8z",
   "M18 4v16M5 4l11 8-11 8z",
   "M3 9a9 9 0 1 1 1 9M3 3v6h6",
@@ -14,7 +11,7 @@ const paths = [
 ];
 const icon = (i) =>
   '<svg width="19" height="19" viewBox="0 0 24 24" fill="' +
-  ([6, 7, 9].includes(i) ? "currentColor" : "none") +
+  ([3, 4, 6].includes(i) ? "currentColor" : "none") +
   '" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="' +
   paths[i] +
   '"/></svg>';
@@ -147,9 +144,9 @@ function routeInfo(i) {
         "　" +
         (visited ? "经过此设备" : "本段未到达") +
         "</div><p>端到端 IP　" +
-        hosts[from].ip.join(".") +
+        subs[from * 4] +
         " → " +
-        hosts[to].ip.join(".") +
+        subs[to * 4] +
         "</p><b>第一跳 · 发送主机至网关</b>" +
         frame(mac[from], gw[from], 64) +
         (e.lost

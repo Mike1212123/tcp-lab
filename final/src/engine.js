@@ -7,8 +7,6 @@ function simulate({
   rtt = 40,
   rto = 240,
   drop = 2,
-  rate = 0,
-  seed = 42,
 } = {}) {
   if (
     ![w, n, mss, rtt, rto, drop].every(Number.isInteger) ||
@@ -33,15 +31,8 @@ function simulate({
     retries = 0,
     fast = 0,
     delivered = new Set();
-  const rng = () =>
-    (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
   const seq = (i) => 101 + i * mss;
   function emit(stage, dir, flag, s, a, note, extra = {}) {
-    const bits = dir
-      ? (a == null ? 0 : 16) |
-        (flag.includes("SYN") ? 2 : 0) |
-        (flag.includes("FIN") ? 1 : 0)
-      : 0;
     events.push({
       time,
       stage,
@@ -49,7 +40,6 @@ function simulate({
       flag,
       seq: s,
       ack: a,
-      bits,
       note,
       len: 0,
       left,
@@ -60,7 +50,6 @@ function simulate({
       dup,
       retries,
       fast,
-      win: w * mss,
       buffer: [...delivered].filter((x) => x >= rcv),
       ...extra,
     });
@@ -168,11 +157,9 @@ function simulate({
     half();
     for (let k = next; k < limit; k++) {
       const lost =
-        mode === "bench"
-          ? rng() < rate
-          : mode === "timeout"
-            ? k === limit - 1 && base === 0
-            : mode === "fast" && k === drop - 1;
+        mode === "timeout"
+          ? k === limit - 1 && base === 0
+          : mode === "fast" && k === drop - 1;
       const to = data(k, lost, "");
       if (!lost) acks.push(to);
     }
@@ -280,37 +267,6 @@ function simulate({
     duration,
     retries,
     fast,
-    efficiency: (n / (n + retries)) * 100,
-    goodput: (n * mss * 8) / duration,
   };
 }
-// 独立的 Reno 教学曲线：每轮更新一次，快速恢复另记进入和退出两个采样点。
-function reno(actions) {
-  let cwnd = 1,
-    ssthresh = 8,
-    history = [{ cwnd, ssthresh, state: "慢开始" }];
-  for (const action of actions) {
-    let state;
-    if (action === "ok") {
-      state = cwnd < ssthresh ? "慢开始" : "拥塞避免";
-      cwnd = cwnd < ssthresh ? Math.min(2 * cwnd, ssthresh) : cwnd + 1;
-    } else {
-      ssthresh = Math.max(2, Math.floor(cwnd / 2));
-      if (action === "dup") {
-        history.push({
-          cwnd: ssthresh + 3,
-          ssthresh,
-          state: "快重传 / 快恢复",
-        });
-        cwnd = ssthresh;
-        state = "恢复完成";
-      } else {
-        cwnd = 1;
-        state = "超时回退";
-      }
-    }
-    history.push({ cwnd, ssthresh, state });
-  }
-  return history;
-}
-if (typeof module !== "undefined") module.exports = { simulate, reno };
+if (typeof module !== "undefined") module.exports = { simulate };

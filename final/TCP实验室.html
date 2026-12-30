@@ -136,7 +136,6 @@ header,
 #playbar,
 .head,
 .rowTitle,
-.tools,
 .legend {
   display: flex;
   align-items: center;
@@ -169,8 +168,7 @@ footer {
   font-size: 12px;
   color: var(--muted);
 }
-#settings,
-.tools {
+#settings {
   flex-wrap: wrap;
   gap: 12px 18px;
 }
@@ -227,16 +225,14 @@ article {
   margin-left: auto;
   gap: 2px;
 }
-#phase button,
-.tabs button {
+#phase button {
   font-size: 13px;
   padding: 6px 12px;
   border: none;
   color: var(--muted);
   font-weight: 550;
 }
-#phase .active,
-.tabs .active {
+#phase .active {
   color: var(--blue);
   background: #eaf1ff;
 }
@@ -325,8 +321,7 @@ article {
 #playbar button {
   padding: 8px;
 }
-#playbar #play,
-.primary {
+#playbar #play {
   background: var(--blue);
   color: white;
   border-color: var(--blue);
@@ -340,8 +335,7 @@ article {
   margin: 0 12px;
 }
 code,
-.mono,
-.hex {
+.mono {
   font:
     13px/1.5 ui-monospace,
     Menlo,
@@ -440,8 +434,7 @@ p {
   font-size: 20px;
   letter-spacing: -0.5px;
 }
-.links,
-.tabs {
+.links {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
@@ -619,9 +612,6 @@ dialog::backdrop {
     font-size: 0;
     gap: 0;
   }
-  .tabs button {
-    padding: 5px 8px;
-  }
 }
 .strip {
   display: grid;
@@ -643,9 +633,7 @@ dialog::backdrop {
   color: inherit;
   font-weight: 400;
 }
-.strip .flight,
-.grid .chosen,
-.hot {
+.strip .flight {
   background: var(--blue);
   color: white;
 }
@@ -670,64 +658,10 @@ dialog::backdrop {
   margin-bottom: 18px;
   font-size: 12px;
 }
-.grid {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  gap: 3px;
-}
-.grid button {
-  padding: 5px 0;
-  font-size: 12px;
-  border-radius: 4px;
-  display: block;
-  background: #f1f6ff;
-}
-.grid code {
-  display: block;
-  font-weight: 600;
-}
-.grid .chosen {
-  background: var(--blue);
-}
-.hex {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  max-height: 133px;
-  overflow: auto;
-  text-align: center;
-}
-summary {
-  margin-top: 12px;
-  cursor: pointer;
-  color: var(--blue);
-}
 @media (max-width: 760px) {
   .strip {
     grid-template-columns: repeat(6, 1fr);
   }
-}
-.bar {
-  display: grid;
-  grid-template-columns: 145px 1fr 76px;
-  align-items: center;
-  margin: 11px 0;
-  gap: 12px;
-}
-.bar div,
-.bar i {
-  display: block;
-  height: 16px;
-  border-radius: 4px;
-  background: #edf3f9;
-}
-.bar i {
-  background: linear-gradient(90deg, #2670ea, #51a7fa);
-}
-.bar:nth-child(even) i {
-  background: linear-gradient(90deg, #008b7b, #43c4a3);
-}
-.bar code {
-  text-align: right;
 }
 button.node {
   padding: 0;
@@ -790,21 +724,6 @@ button.node:hover svg {
     text-align: center;
     line-height: 12px;
   }
-  .bar {
-    grid-template-columns: 120px 1fr 65px;
-    gap: 6px;
-  }
-}
-#editor input {
-  width: 136px;
-  padding: 6px 8px;
-  border: 1px solid #ccd9ea;
-  border-radius: 6px;
-  font: 14px monospace;
-}
-#editor .tools label {
-  min-width: 205px;
-  justify-content: space-between;
 }
 </style></head>
 <body>
@@ -831,10 +750,10 @@ button.node:hover svg {
 </main>
 <dialog id="help"><form method="dialog"><button style="float:right">关闭</button></form><h2>实验指南</h2>
 <h3>01　李耀阳 · 连接与逐跳转发</h3>点播放或按空格，左右键单步。选中握手第 2 步，查看双端不同的状态；点击设备了解转发行为。切到末次 ACK 丢失后点连接释放，观察 FIN 再发。
-<h3>02　陈榕 · 滑动窗口与报文</h3>选择指定段丢失、窗口 6、段长 128 B，在滑动窗口中跳到首次缺口。查看乱序缓存，然后切到报文分析，点击字段对照字节，在校验和页翻转一位。
-<h3>03　李世俊 · 重传与性能</h3>同样丢失第 2 段，比较窗口 4 和 6 时两种重传路径。拥塞控制页手动触发两类丢包，再到性能对比页导出实验数据。
+<h3>02　陈榕 · 滑动窗口</h3>选择指定段丢失，丢第 2 段，窗口设为 6，段长设为 128 B。跳到首次缺口，单步查看乱序缓存，观察补发后累计确认号的变化。
+<h3>03　李世俊 · 丢包与重传</h3>同样丢失第 2 段，分别选择窗口 4 和 6，观察重复 ACK 的次数，解释超时重传和快速重传的触发条件。
 <p>以上为计划分工。每次切换场景或参数都会重算轨迹。窗口以 MSS 为单位，每段载荷等于一个 MSS。RTO 为固定超时阈值，MSL 取 60 秒。端点显示每步结束状态。</p></dialog>
-<dialog id="route"><form method="dialog"><button style="float:right">关闭</button></form><div id="routeText"></div></dialog><dialog id="editor"><form method="dialog"><button style="float:right">关闭</button></form><div id="editorBody"></div></dialog><script>// 同一批段共享一个 RTT；同一时刻按线序处理。只在首次发送时注入丢包。
+<dialog id="route"><form method="dialog"><button style="float:right">关闭</button></form><div id="routeText"></div></dialog><script>// 同一批段共享一个 RTT；同一时刻按线序处理。只在首次发送时注入丢包。
 function simulate({
   mode = "fast",
   mss = 128,
@@ -843,8 +762,6 @@ function simulate({
   rtt = 40,
   rto = 240,
   drop = 2,
-  rate = 0,
-  seed = 42,
 } = {}) {
   if (
     ![w, n, mss, rtt, rto, drop].every(Number.isInteger) ||
@@ -869,15 +786,8 @@ function simulate({
     retries = 0,
     fast = 0,
     delivered = new Set();
-  const rng = () =>
-    (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
   const seq = (i) => 101 + i * mss;
   function emit(stage, dir, flag, s, a, note, extra = {}) {
-    const bits = dir
-      ? (a == null ? 0 : 16) |
-        (flag.includes("SYN") ? 2 : 0) |
-        (flag.includes("FIN") ? 1 : 0)
-      : 0;
     events.push({
       time,
       stage,
@@ -885,7 +795,6 @@ function simulate({
       flag,
       seq: s,
       ack: a,
-      bits,
       note,
       len: 0,
       left,
@@ -896,7 +805,6 @@ function simulate({
       dup,
       retries,
       fast,
-      win: w * mss,
       buffer: [...delivered].filter((x) => x >= rcv),
       ...extra,
     });
@@ -1004,11 +912,9 @@ function simulate({
     half();
     for (let k = next; k < limit; k++) {
       const lost =
-        mode === "bench"
-          ? rng() < rate
-          : mode === "timeout"
-            ? k === limit - 1 && base === 0
-            : mode === "fast" && k === drop - 1;
+        mode === "timeout"
+          ? k === limit - 1 && base === 0
+          : mode === "fast" && k === drop - 1;
       const to = data(k, lost, "");
       if (!lost) acks.push(to);
     }
@@ -1116,81 +1022,9 @@ function simulate({
     duration,
     retries,
     fast,
-    efficiency: (n / (n + retries)) * 100,
-    goodput: (n * mss * 8) / duration,
   };
 }
-// 独立的 Reno 教学曲线：每轮更新一次，快速恢复另记进入和退出两个采样点。
-function reno(actions) {
-  let cwnd = 1,
-    ssthresh = 8,
-    history = [{ cwnd, ssthresh, state: "慢开始" }];
-  for (const action of actions) {
-    let state;
-    if (action === "ok") {
-      state = cwnd < ssthresh ? "慢开始" : "拥塞避免";
-      cwnd = cwnd < ssthresh ? Math.min(2 * cwnd, ssthresh) : cwnd + 1;
-    } else {
-      ssthresh = Math.max(2, Math.floor(cwnd / 2));
-      if (action === "dup") {
-        history.push({
-          cwnd: ssthresh + 3,
-          ssthresh,
-          state: "快重传 / 快恢复",
-        });
-        cwnd = ssthresh;
-        state = "恢复完成";
-      } else {
-        cwnd = 1;
-        state = "超时回退";
-      }
-    }
-    history.push({ cwnd, ssthresh, state });
-  }
-  return history;
-}
-if (typeof module !== "undefined") module.exports = { simulate, reno };
-
-;
-// IPv4 伪首部与 TCP 基本首部都按网络字节序排列。
-function sum16(bytes) {
-  let sum = 0;
-  const steps = [];
-  for (let i = 0; i < bytes.length; i += 2) {
-    const word = bytes[i] * 256 + (bytes[i + 1] ?? 0),
-      before = sum,
-      raw = sum + word;
-    sum = (raw & 65535) + (raw >>> 16);
-    steps.push({ word, before, raw, sum });
-  }
-  return { steps, sum, check: 65535 - sum };
-}
-const hosts = [
-  { ip: [192, 168, 1, 10], port: 49152 },
-  { ip: [192, 168, 2, 20], port: 8080 },
-];
-function segment(r, flip = false) {
-  if (!r.dir) return null;
-  const [src, dst] = r.dir === 1 ? hosts : [...hosts].reverse();
-  const bytes = new Uint8Array(32 + r.len),
-    v = new DataView(bytes.buffer);
-  bytes.set([...src.ip, ...dst.ip, 0, 6]);
-  v.setUint16(10, 20 + r.len);
-  v.setUint16(12, src.port);
-  v.setUint16(14, dst.port);
-  v.setUint32(16, r.seq);
-  v.setUint32(20, r.ack ?? 0);
-  bytes[24] = 0x50;
-  bytes[25] = r.bits;
-  v.setUint16(26, r.win ?? 8192);
-  for (let n = 0; n < r.len; n++) bytes[n + 32] = 65 + ((r.seq - 101 + n) % 26);
-  const send = sum16(bytes);
-  v.setUint16(28, send.check);
-  const wire = bytes.slice();
-  if (flip) wire[r.len ? 32 : 27] ^= 1;
-  return { src, dst, bytes, wire, send, receive: sum16(wire) };
-}
-if (typeof module !== "undefined") module.exports = { sum16, segment };
+if (typeof module !== "undefined") module.exports = { simulate };
 
 ;
 const $ = (id) => document.getElementById(id);
@@ -1198,9 +1032,6 @@ const paths = [
   "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
   "M2 5h20v14H2zM7 5v14M12 5v14M17 5v14",
   "M3 9a9 9 0 1 1 1 9M3 3v6h6M12 7v5l4 2",
-  "M2 12h5l3-8 4 16 3-8h5",
-  "M5 3h14v18H5zM8 7h8M8 11h8M8 15h4",
-  "M3 3v18h18M7 16v-4m5 4V6m5 10V9",
   "M6 4v16M19 4 8 12l11 8z",
   "M18 4v16M5 4l11 8-11 8z",
   "M3 9a9 9 0 1 1 1 9M3 3v6h6",
@@ -1209,7 +1040,7 @@ const paths = [
 ];
 const icon = (i) =>
   '<svg width="19" height="19" viewBox="0 0 24 24" fill="' +
-  ([6, 7, 9].includes(i) ? "currentColor" : "none") +
+  ([3, 4, 6].includes(i) ? "currentColor" : "none") +
   '" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="' +
   paths[i] +
   '"/></svg>';
@@ -1342,9 +1173,9 @@ function routeInfo(i) {
         "　" +
         (visited ? "经过此设备" : "本段未到达") +
         "</div><p>端到端 IP　" +
-        hosts[from].ip.join(".") +
+        subs[from * 4] +
         " → " +
-        hosts[to].ip.join(".") +
+        subs[to * 4] +
         "</p><b>第一跳 · 发送主机至网关</b>" +
         frame(mac[from], gw[from], 64) +
         (e.lost
@@ -1400,433 +1231,24 @@ function windowView() {
     '<div class="legend"><span class="b">■ 连续到达</span><span class="bad">■ 乱序缓存</span><span class="muted">■ 未收到</span></div><p>' +
     e.note +
     '</p><div class="links">' +
-    jumpBtn("首段", 3) +
+    jumpBtn(
+      "首段",
+      run.events.findIndex((x) => x.len),
+    ) +
     run.events
       .map((x, i) =>
-        x.lost || x.retry ? jumpBtn(x.lost ? "首次缺口" : "补发", i) : "",
+        x.len && (x.lost || x.retry)
+          ? jumpBtn(x.lost ? "首次缺口" : "补发", i)
+          : "",
       )
       .join("") +
     link("恢复路径", 2) +
     "</div></article>"
   );
 }
-const hex = (n, w = 4) => n.toString(16).toUpperCase().padStart(w, "0");
-function inspector() {
-  const e = currentEvent(),
-    p = segment(e, flip);
-  if (!p)
-    return (
-      "<article><h3>" +
-      e.flag +
-      " · 本地计时</h3><p>" +
-      e.note +
-      " 本步无 TCP 首部。</p>" +
-      jumpBtn("上一报文", index - 1) +
-      "</article>"
-    );
-  const fields = [
-    ["源端口", p.src.port, 0, 2, "发送应用的端口"],
-    ["目的端口", p.dst.port, 2, 2, "接收应用的端口"],
-    ["SEQ", e.seq, 4, 4, "本段首字节序号，SYN、FIN 各占一个序号"],
-    [
-      "ACK",
-      e.ack ?? 0,
-      8,
-      4,
-      e.ack === null ? "确认标志未置位" : "下一期望字节序号",
-    ],
-    ["偏移", 5, 12, 1, "高 4 位，首部长度为 5 × 4 字节"],
-    ["保留", 0, 12, 1, "低 4 位，未启用扩展"],
-    [
-      "标志",
-      hex(e.bits, 2),
-      13,
-      1,
-      "CWR ECE URG ACK PSH RST SYN FIN · " +
-        e.bits.toString(2).padStart(8, "0"),
-    ],
-    ["窗口", e.win, 14, 2, "通告窗口，单位为字节"],
-    ["校验和", hex(p.send.check), 16, 2, "覆盖伪首部、首部和载荷"],
-    ["紧急指针", 0, 18, 2, "URG 未置位"],
-  ];
-  const [k, v, offset, width, help] = fields[field];
-  const header =
-    '<div class="grid">' +
-    fields
-      .map(
-        ([name, value, start, len], i) =>
-          '<button data-field="' +
-          i +
-          '" class="' +
-          (field === i ? "chosen" : "") +
-          '" style="grid-column:span ' +
-          (start === 12 ? 1 : len * 2) +
-          '">' +
-          name +
-          "<code>" +
-          value +
-          "</code></button>",
-      )
-      .join("") +
-    "</div><p>" +
-    k +
-    " · " +
-    help +
-    '</p><small>TCP 字节流 · 从 0 开始计数</small><div class="hex">' +
-    Array.from(
-      p.bytes.slice(12),
-      (byte, i) =>
-        '<span class="' +
-        (i >= offset && i < offset + width ? "hot" : "") +
-        '">' +
-        hex(byte, 2) +
-        "</span>",
-    ).join("") +
-    "</div>";
-  const check =
-    "<p>IPv4 伪首部 12 B ＋ TCP 首部 20 B ＋ 载荷 " +
-    e.len +
-    " B。" +
-    (e.len % 2 ? "末尾补零，仅供计算。" : "") +
-    "</p><code>" +
-    Array.from(p.bytes.slice(0, 12), (x) => hex(x, 2)).join(" ") +
-    "</code><p>发送时校验字段置零，16 位反码和取反。</p><h3>~0x" +
-    hex(p.send.sum) +
-    " = 0x" +
-    hex(p.send.check) +
-    '</h3><p class="' +
-    (flip ? "bad" : "b") +
-    '">副本复算 0x' +
-    hex(p.receive.sum) +
-    (flip
-      ? "　失败 · 已翻转" + (e.len ? "载荷" : "窗口") + "最低位"
-      : "　通过") +
-    '</p><button id="flip">' +
-    (flip ? "恢复副本" : "翻转 1 位") +
-    "</button>" +
-    [p.send, p.receive]
-      .map(
-        (part, i) =>
-          "<details><summary>" +
-          (i ? "验证" : "发送") +
-          '端 · 展开逐字计算</summary><div class="scroll"><table><thead><tr><th>来源</th><th>前值</th><th>加数</th><th>原和</th><th>回卷</th></tr></thead><tbody>' +
-          part.steps
-            .map(
-              (s, j) =>
-                "<tr><td>" +
-                (j < 6 ? "伪首部" : j < 16 ? "首部" : "载荷") +
-                "</td><td>" +
-                hex(s.before) +
-                "</td><td>" +
-                hex(s.word) +
-                "</td><td>" +
-                hex(s.raw) +
-                "</td><td>" +
-                hex(s.sum) +
-                "</td></tr>",
-            )
-            .join("") +
-          "</tbody></table></div></details>",
-      )
-      .join("");
-  return (
-    '<article><div class="tabs"><button data-tab="0" class="' +
-    (!tab ? "active" : "") +
-    '">首部位图</button><button data-tab="1" class="' +
-    (tab ? "active" : "") +
-    '">校验和</button><button id="custom">自定义</button></div><p class="mono">' +
-    p.src.ip.join(".") +
-    " → " +
-    p.dst.ip.join(".") +
-    "</p>" +
-    (tab ? check : header) +
-    "</article>"
-  );
-}
-// 从所选段复制参数，编辑副本，不改变主流程的状态。
-function sandbox() {
-  const e = currentEvent();
-  $("editorBody").innerHTML =
-    '<h2>自定义 TCP 段</h2><p>独立副本，固定 20 B 基本首部。字段使用十进制，载荷使用 UTF-8。</p><div class="tools">' +
-    [
-      ["sport", "源端口", 65535, segment(e).src.port],
-      ["dport", "目的端口", 65535, segment(e).dst.port],
-      ["seq", "SEQ", 4294967295, e.seq],
-      ["ack", "ACK", 4294967295, e.ack ?? 0],
-      ["win", "窗口", 65535, e.win],
-      ["bits", "标志位", 255, e.bits],
-    ]
-      .map(
-        ([id, name, max, v]) =>
-          "<label>" +
-          name +
-          '<input required type="number" id="edit' +
-          id +
-          '" min="0" max="' +
-          max +
-          '" value="' +
-          v +
-          '"></label>',
-      )
-      .join("") +
-    '</div><label style="margin:12px 0">载荷<input id="payload" value="TCP Lab" maxlength="300"></label><div id="computed"></div>';
-  $("editor").showModal();
-  compute();
-}
-function compute() {
-  const get = (k) => Number($("edit" + k).value);
-  if (!$("editorBody").querySelectorAll(":invalid").length) {
-    const data = new TextEncoder().encode($("payload").value);
-    const p = segment({
-      ...currentEvent(),
-      seq: get("seq"),
-      ack: get("ack"),
-      bits: get("bits"),
-      win: get("win"),
-      len: data.length,
-    });
-    const v = new DataView(p.bytes.buffer);
-    v.setUint16(12, get("sport"));
-    v.setUint16(14, get("dport"));
-    v.setUint16(28, 0);
-    p.bytes.set(data, 32);
-    const sum = sum16(p.bytes);
-    v.setUint16(28, sum.check);
-    $("computed").innerHTML =
-      "<b>载荷 " +
-      data.length +
-      " B　校验和 0x" +
-      hex(sum.check) +
-      "　复算 0x" +
-      hex(sum16(p.bytes).sum) +
-      '</b><p class="mono">' +
-      Array.from(p.bytes.slice(12, 32), (b) => hex(b, 2)).join(" ") +
-      "</p><small>只计算字节及校验和，不判断此标志组合能否被连接状态接受。</small>";
-  } else $("computed").textContent = "请在允许范围内填写所有字段的非负整数。";
-}
 
 ;
-let actions = [
-  "ok",
-  "ok",
-  "ok",
-  "ok",
-  "ok",
-  "dup",
-  "ok",
-  "ok",
-  "ok",
-  "timeout",
-  "ok",
-  "ok",
-];
-let configs = [
-  [0, 4, 20],
-  [5, 4, 20],
-  [10, 4, 20],
-  [5, 8, 20],
-  [5, 8, 100],
-];
-const button = (action, label) =>
-  '<button data-action="' + action + '">' + label + "</button>";
-function congestion() {
-  const h = reno(actions),
-    last = h.at(-1),
-    max = Math.max(12, ...h.map((x) => x.cwnd)) + 1;
-  const X = (i) => 50 + (i * 810) / Math.max(1, h.length - 1),
-    Y = (n) => 287 - (250 * n) / max;
-  const line = (key, color) =>
-    '<polyline fill="none" stroke="' +
-    color +
-    '" stroke-width="3" points="' +
-    h.map((p, i) => X(i) + "," + Y(p[key])).join(" ") +
-    '"/>';
-  const graph =
-    '<svg width="100%" viewBox="0 0 910 330" role="img" aria-label="拥塞窗口和阈值曲线">' +
-    [0, 1, 2, 3, 4]
-      .map(
-        (i) =>
-          '<path stroke="#dce5ee" d="M45 ' +
-          Y((i * max) / 4) +
-          'h830"/><text x="8" y="' +
-          (Y((i * max) / 4) + 4) +
-          '">' +
-          ((i * max) / 4).toFixed(1) +
-          "</text>",
-      )
-      .join("") +
-    line("ssthresh", "#008671") +
-    line("cwnd", "#215eed") +
-    h
-      .map(
-        (p, i) =>
-          '<circle fill="' +
-          (/超时|快重/.test(p.state) ? "#dc5328" : "#215eed") +
-          '" cx="' +
-          X(i) +
-          '" cy="' +
-          Y(p.cwnd) +
-          '" r="5"><title>' +
-          p.state +
-          " · " +
-          p.cwnd +
-          ' MSS</title></circle><text x="' +
-          X(i) +
-          '" y="' +
-          (Y(p.cwnd) - 12) +
-          '" text-anchor="middle">' +
-          p.cwnd +
-          '</text><text x="' +
-          X(i) +
-          '" y="314" text-anchor="middle">' +
-          i +
-          "</text>",
-      )
-      .join("") +
-    "</svg>";
-  return (
-    '<article><div class="rowTitle"><h2>TCP Reno · 窗口演变</h2><div class="links">' +
-    button("clear", "清空轨迹") +
-    button("sample", "示例轨迹") +
-    "</div></div>" +
-    metrics([
-      ["当前阶段", last.state],
-      ["拥塞窗口 / MSS", last.cwnd],
-      ["慢开始阈值 / MSS", last.ssthresh],
-    ]) +
-    '<div class="legend"><b class="a">● cwnd</b><b class="b">━ ssthresh</b><b class="bad">● 丢包响应</b><small>横轴为状态采样点</small></div>' +
-    graph +
-    '<div class="tools">' +
-    button("ok", "确认一轮数据") +
-    button("dup", "三个重复 ACK") +
-    button("timeout", "超时丢包") +
-    button("undo", "撤销一步") +
-    "</div><p>独立教学曲线。假设在途量等于 cwnd，慢开始每轮翻倍至阈值，拥塞避免每轮增加 1 MSS。发生丢包时阈值取在途量的一半，最少 2 MSS。三个重复 ACK 时先升至新阈值 + 3，再以完整确认退出恢复；超时则回到 1 MSS。</p><small>窗口小于 4 时无法构造三个后续段。每轮按一次确认操作推进，最多 28 个采样点，可撤销或清空。</small></article>"
-  );
-}
-function stats(simulator = simulate) {
-  return configs.map(([rate, w, rtt]) => {
-    const r = simulator({
-      mode: "bench",
-      n: 100,
-      mss: 512,
-      w,
-      rtt,
-      rate: rate / 100,
-      seed: 42,
-    });
-    return [
-      rate,
-      w,
-      rtt,
-      r.duration,
-      r.retries,
-      r.fast,
-      r.efficiency.toFixed(2),
-      r.goodput.toFixed(2),
-    ];
-  });
-}
-const columns = [
-  "丢包概率 %",
-  "窗口 MSS",
-  "RTT ms",
-  "耗时 ms",
-  "重传",
-  "快速重传",
-  "效率 %",
-  "有效吞吐 kb/s",
-];
-function benchmark() {
-  const rows = stats(),
-    peak = Math.max(...rows.map((r) => +r[7]));
-  return (
-    '<article><div class="rowTitle"><h2>传输性能对照</h2><button class="primary" data-action="csv">导出 CSV ↓</button></div><p>每组使用 100 段 × 512 B，相同随机种子 42。只对各段首次发送抽样丢包，重传必达。</p><div class="tools"><label>丢包概率<select id="rate">' +
-    [0, 5, 10, 15, 20, 30].map((i) => "<option>" + i + "%</option>").join("") +
-    '</select></label><label>窗口<select id="bw"><option>2</option><option>4</option><option>6</option><option>8</option></select></label><label>RTT<select id="delay"><option>20 ms</option><option>40 ms</option><option>100 ms</option></select></label>' +
-    button("add", "添加实验") +
-    button("restore", "恢复预设") +
-    '</div><h3 style="margin:22px 0">有效吞吐量　<small>kb/s</small></h3>' +
-    rows
-      .map(
-        (r, i) =>
-          '<div class="bar"><small>组 ' +
-          (i + 1) +
-          "　" +
-          r[0] +
-          "% / " +
-          r[1] +
-          " / " +
-          r[2] +
-          ' ms</small><div><i style="width:' +
-          (100 * r[7]) / peak +
-          '%"></i></div><code>' +
-          r[7] +
-          "</code></div>",
-      )
-      .join("") +
-    '<div class="scroll" style="margin:20px 0"><table><thead><tr><th>组</th>' +
-    columns.map((c) => "<th>" + c + "</th>").join("") +
-    "</tr></thead><tbody>" +
-    rows
-      .map(
-        (r, i) =>
-          "<tr><td>" +
-          (i + 1) +
-          "</td>" +
-          r.map((v) => "<td>" + v + "</td>").join("") +
-          "</tr>",
-      )
-      .join("") +
-    "</tbody></table></div><small>数据阶段按窗口分批，每批 1 RTT。快速补发额外消耗 1 RTT，超时补发额外消耗 240 ms。效率 = 唯一载荷 / 总发送载荷；有效吞吐量 = 唯一载荷位数 / 数据阶段毫秒数。忽略带宽、排队、首部和连接开销，结果不能代表实际链路测速。</small></article>"
-  );
-}
-function experiment(a) {
-  if (a === "csv") {
-    const blob = new Blob(
-      ["\uFEFF" + [columns, ...stats()].map((x) => x.join(",")).join("\r\n")],
-      { type: "text/csv;charset=utf-8" },
-    );
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = "TCP-Lab-性能对照.csv";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    return;
-  }
-  if (a === "add") configs.push([val("rate"), val("bw"), val("delay")]);
-  if (a === "restore") configs.length = 5;
-  if (a === "undo") actions.pop();
-  if (a === "clear") actions = [];
-  if (a === "sample")
-    actions = [
-      "ok",
-      "ok",
-      "ok",
-      "ok",
-      "ok",
-      "dup",
-      "ok",
-      "ok",
-      "ok",
-      "timeout",
-      "ok",
-      "ok",
-    ];
-  if (["dup", "timeout", "ok"].includes(a)) actions.push(a);
-  detail();
-}
-if (typeof module !== "undefined") module.exports = { stats, columns };
-
-;
-const titles = [
-  "连接全流程",
-  "滑动窗口",
-  "丢包与重传",
-  "拥塞控制",
-  "报文分析",
-  "性能对比",
-];
+const titles = ["连接全流程", "滑动窗口", "丢包与重传"];
 const stages = ["建立连接", "数据传输", "连接释放"];
 let page = 0,
   run,
@@ -1835,9 +1257,6 @@ let page = 0,
   clock,
   motion,
   flying,
-  field = 2,
-  tab = 0,
-  flip = false,
   filter = "all";
 const currentEvent = () => run.events[index];
 const val = (id) => parseInt($(id).value);
@@ -1939,7 +1358,6 @@ function summary() {
       ["数据重传", e.retries],
     ]) +
     '<div class="links">' +
-    link("首部与校验", 4) +
     link("窗口状态", 1) +
     "</div></article>"
   );
@@ -1973,31 +1391,17 @@ function recovery() {
 }
 function detail() {
   $("view").innerHTML =
-    page === 3
-      ? congestion()
-      : page === 5
-        ? benchmark()
-        : page === 1
-          ? windowView()
-          : '<div class="split">' +
-            (page === 2 ? recovery() : log()) +
-            (page === 4 ? inspector() : summary()) +
-            "</div>";
+    page === 1
+      ? windowView()
+      : '<div class="split">' +
+        (page === 2 ? recovery() : log()) +
+        summary() +
+        "</div>";
   const list = $("list"),
     sel = list?.querySelector(".sel");
   if (sel)
     list.scrollTop =
       sel.offsetTop - list.querySelector("table").offsetTop - 115;
-  if (page === 3) {
-    const h = reno(actions);
-    for (const b of document.querySelectorAll("[data-action]")) {
-      const a = b.dataset.action;
-      b.disabled =
-        (a === "dup" && (h.at(-1).cwnd < 4 || h.length >= 27)) ||
-        (["ok", "timeout"].includes(a) && h.length >= 28) ||
-        (a === "undo" && !actions.length);
-    }
-  }
   if ($("filter"))
     $("filter").onchange = () => {
       pause();
@@ -2010,14 +1414,13 @@ function pause() {
   clock?.pause();
   motion?.pause();
   flying?.pause();
-  $("play").innerHTML = icon(9) + "播放";
+  $("play").innerHTML = icon(6) + "播放";
 }
 function show(i, auto = false) {
   clock?.cancel();
   motion?.cancel();
   flying?.cancel();
   index = i;
-  flip = false;
   playing = auto;
   const e = currentEvent();
   $("stamp").textContent = "T + " + e.time + " ms";
@@ -2040,7 +1443,7 @@ function show(i, auto = false) {
   $("count").textContent = i + 1 + " / " + run.events.length;
   $("seek").max = run.events.length - 1;
   $("seek").value = i;
-  $("play").innerHTML = auto ? icon(10) + "暂停" : icon(9) + "播放";
+  $("play").innerHTML = auto ? icon(7) + "暂停" : icon(6) + "播放";
   motion = topology(e);
   clock = $("count").animate([{ opacity: 1 }, { opacity: 1 }], 2200);
   clock.onfinish = () => {
@@ -2069,7 +1472,7 @@ function rebuild() {
   filter = "all";
   show(
     page === 1
-      ? 3
+      ? run.events.findIndex((x) => x.len)
       : page === 2
         ? Math.max(
             0,
@@ -2086,11 +1489,7 @@ function navigate(n) {
   $("nav").innerHTML = titles
     .map(
       (t, i) =>
-        (i === 0
-          ? "<small>仿真实验</small>"
-          : i === 4
-            ? "<small>分析工具</small>"
-            : "") +
+        (i === 0 ? "<small>仿真实验</small>" : "") +
         '<button data-page="' +
         i +
         '" class="' +
@@ -2101,12 +1500,11 @@ function navigate(n) {
         "</button>",
     )
     .join("");
-  $("settings").hidden = $("stage").hidden = n === 3 || n === 5;
   if (n === 2 && $("mode").value === "normal") {
     $("mode").value = "fast";
     rebuild();
-  } else if (n === 1 && index < 3) show(3);
-  else if (n === 3 || n === 5) detail();
+  } else if (n === 1 && currentEvent().stage === 0)
+    show(run.events.findIndex((x) => x.len));
   else show(index);
 }
 $("drop").innerHTML = Array.from(
@@ -2122,7 +1520,7 @@ $("guide").onclick = () => {
 $("speed").onchange = speed;
 $("seek").oninput = () => show(val("seek"));
 ["prev", "next", "reset"].forEach((id, i) => {
-  $(id).innerHTML = icon(i + 6);
+  $(id).innerHTML = icon(i + 3);
   $(id).onclick = () => show(i === 2 ? 0 : index + (i ? 1 : -1));
 });
 $("play").onclick = () => {
@@ -2136,18 +1534,13 @@ $("play").onclick = () => {
       motion.play();
       flying?.play();
     }
-    $("play").innerHTML = icon(10) + "暂停";
+    $("play").innerHTML = icon(7) + "暂停";
   }
 };
 document.addEventListener("click", (ev) => {
   const el = ev.target.closest("button,tr[data-step]");
   if (!el) return;
   const d = el.dataset;
-  if (el.id === "custom") {
-    pause();
-    sandbox();
-    return;
-  }
   if (d.node != null) {
     pause();
     routeInfo(+d.node);
@@ -2161,29 +1554,11 @@ document.addEventListener("click", (ev) => {
     $("w").value = d.demo;
     rebuild();
   }
-  if (d.field != null) {
-    pause();
-    field = +d.field;
-    detail();
-  }
-  if (d.tab != null) {
-    pause();
-    tab = +d.tab;
-    detail();
-  }
-  if (el.id === "flip") {
-    pause();
-    flip = !flip;
-    detail();
-  }
-  if (d.action) experiment(d.action);
 });
 document.onkeydown = (e) => {
   if (
-    $("editor").open ||
     $("route").open ||
     $("help").open ||
-    $("stage").hidden ||
     e.target.closest("select,input,summary")
   )
     return;
@@ -2193,7 +1568,6 @@ document.onkeydown = (e) => {
   else return;
   e.preventDefault();
 };
-$("editorBody").oninput = compute;
 rebuild();
 navigate(0);
 </script></body></html>
